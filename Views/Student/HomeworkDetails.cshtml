@@ -1,0 +1,59 @@
+@model Homework
+@{
+    ViewData["Title"] = "Ödev Detayı";
+    var kalan = Model.DueDate - DateTime.Now;
+}
+
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0">@Model.Title</h4>
+    </div>
+    <div class="card-body">
+        <p><strong>Sınıf:</strong> @Model.Classroom.Name</p>
+        <p><strong>Öğretmen:</strong> @Model.Classroom.Teacher.FullName</p>
+        <p>
+            <strong>Hedef:</strong>
+            @if (Model.StudentId == null)
+            {
+                <span class="badge bg-primary">Tüm Sınıf</span>
+            }
+            else
+            {
+                <span class="badge bg-warning text-dark">Kişisel</span>
+            }
+        </p>
+        <p><strong>Açıklama:</strong><br />@Model.Description</p>
+        <p>
+            <strong>Son Teslim Tarihi:</strong> @Model.DueDate.ToString("dd.MM.yyyy HH:mm")
+            <br />
+            @if (kalan.TotalSeconds <= 0)
+            {
+                <span class="text-danger fw-bold">Süresi doldu</span>
+            }
+            else if (kalan.TotalDays <= 7)
+            {
+                if (kalan.TotalHours < 24)
+                {
+                    <span class="text-danger fw-bold">Son gün (@((int)kalan.TotalHours) saat kaldı)</span>
+                }
+                else
+                {
+                    <span class="text-danger fw-bold">@((int)Math.Ceiling(kalan.TotalDays)) gün kaldı</span>
+                }
+            }
+        </p>
+        <p>
+            <strong>Ekli Dosya:</strong>
+            @if (!string.IsNullOrEmpty(Model.FilePath))
+            {
+                <a href="@Model.FilePath" download="@Model.FileName" class="btn btn-success btn-sm">@Model.FileName İndir</a>
+            }
+            else
+            {
+                <span class="text-muted">Dosya eklenmemiş</span>
+            }
+        </p>
+
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Geri Dön</a>
+    </div>
+</div>

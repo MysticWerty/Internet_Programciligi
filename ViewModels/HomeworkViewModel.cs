@@ -22,5 +22,8 @@ namespace Internet_Programciligi.ViewModels
 
         [Display(Name = "Öğrenci")]
         public int? StudentId { get; set; }
+
+        [Display(Name = "Dosya (Opsiyonel, maks. 500 MB)")]
+        public IFormFile File { get; set; }
     }
 }

@@ -32,5 +32,38 @@ namespace Internet_Programciligi.Controllers
             ViewBag.Classrooms = classes;
             return View(homeworks);
         }
+
+        public IActionResult HomeworkDetails(int id)
+        {
+            int studentId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var hw = _homeworkRepo.GetById(id);
+            if (hw == null)
+            {
+                return RedirectToAction("Index");
+            }
+
+            var classes = _classroomRepo.GetClassesByStudentId(studentId);
+            bool isEnrolled = false;
+            foreach (var c in classes)
+            {
+                if (c.Id == hw.ClassroomId)
+                {
+                    isEnrolled = true;
+                    break;
+                }
+            }
+
+            if (!isEnrolled)
+            {
+                return RedirectToAction("Index");
+            }
+
+            if (hw.StudentId != null && hw.StudentId != studentId)
+            {
+                return RedirectToAction("Index");
+            }
+
+            return View(hw);
+        }
     }
 }

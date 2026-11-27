@@ -13,6 +13,15 @@ namespace Internet_Programciligi.Repositories
             _context = context;
         }
 
+        public Homework GetById(int id)
+        {
+            return _context.Homeworks
+                .Include(h => h.Classroom)
+                .ThenInclude(c => c.Teacher)
+                .Include(h => h.Student)
+                .FirstOrDefault(h => h.Id == id);
+        }
+
         public List<Homework> GetByClassroomId(int classroomId)
         {
             return _context.Homeworks

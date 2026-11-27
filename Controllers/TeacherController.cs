@@ -13,15 +13,18 @@ namespace Internet_Programciligi.Controllers
         private readonly ClassroomRepository _classroomRepo;
         private readonly HomeworkRepository _homeworkRepo;
         private readonly UserRepository _userRepo;
+        private readonly IWebHostEnvironment _env;
 
         public TeacherController(
             ClassroomRepository classroomRepo,
             HomeworkRepository homeworkRepo,
-            UserRepository userRepo)
+            UserRepository userRepo,
+            IWebHostEnvironment env)
         {
             _classroomRepo = classroomRepo;
             _homeworkRepo = homeworkRepo;
             _userRepo = userRepo;
+            _env = env;
         }
 
         private int GetCurrentUserId()
@@ -72,8 +75,29 @@ namespace Internet_Programciligi.Controllers
                 return RedirectToAction("Index");
             }
 
-            ViewBag.Students = _classroomRepo.GetStudentsInClass(id);
-            ViewBag.AllStudents = _userRepo.GetStudents();
+            var students = _classroomRepo.GetStudentsInClass(id);
+            var allStudents = _userRepo.GetStudents();
+            var availableStudents = new List<User>();
+
+            foreach (var s in allStudents)
+            {
+                bool alreadyInClass = false;
+                foreach (var enrolled in students)
+                {
+                    if (enrolled.Id == s.Id)
+                    {
+                        alreadyInClass = true;
+                        break;
+                    }
+                }
+                if (!alreadyInClass)
+                {
+                    availableStudents.Add(s);
+                }
+            }
+
+            ViewBag.Students = students;
+            ViewBag.AvailableStudents = availableStudents;
             ViewBag.Homeworks = _homeworkRepo.GetByClassroomId(id);
             return View(classroom);
         }
@@ -105,12 +129,14 @@ namespace Internet_Programciligi.Controllers
             ViewBag.Classrooms = _classroomRepo.GetByTeacherId(GetCurrentUserId());
             var model = new HomeworkViewModel
             {
-                DueDate = DateTime.Today.AddDays(7)
+                DueDate = DateTime.Today.AddDays(7).AddHours(23).AddMinutes(59)
             };
             return View(model);
         }
 
         [HttpPost]
+        [RequestSizeLimit(524288000)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 524288000)]
         public IActionResult AddHomework(HomeworkViewModel model)
         {
             if (!ModelState.IsValid)
@@ -125,13 +151,46 @@ namespace Internet_Programciligi.Controllers
                 return RedirectToAction("Index");
             }
 
+            string fileName = null;
+            string filePath = null;
+
+            if (model.File != null && model.File.Length > 0)
+            {
+                if (model.File.Length > 500L * 1024 * 1024)
+                {
+                    ModelState.AddModelError("File", "Dosya boyutu en fazla 500 MB olabilir.");
+                    ViewBag.Classrooms = _classroomRepo.GetByTeacherId(GetCurrentUserId());
+                    return View(model);
+                }
+
+                string uploadsFolder = Path.Combine(_env.WebRootPath, "uploads");
+                if (!Directory.Exists(uploadsFolder))
+                {
+                    Directory.CreateDirectory(uploadsFolder);
+                }
+
+                string safeName = Path.GetFileName(model.File.FileName);
+                string uniqueName = Guid.NewGuid().ToString() + "_" + safeName;
+                string fullPath = Path.Combine(uploadsFolder, uniqueName);
+
+                using (var stream = new FileStream(fullPath, FileMode.Create))
+                {
+                    model.File.CopyTo(stream);
+                }
+
+                fileName = safeName;
+                filePath = "/uploads/" + uniqueName;
+            }
+
             var hw = new Homework
             {
                 Title = model.Title,
                 Description = model.Description,
                 DueDate = model.DueDate,
                 ClassroomId = model.ClassroomId,
-                StudentId = model.StudentId
+                StudentId = model.StudentId,
+                FileName = fileName,
+                FilePath = filePath
             };
 
             _homeworkRepo.Add(hw);
@@ -143,7 +202,20 @@ namespace Internet_Programciligi.Controllers
             var classroom = _classroomRepo.GetById(classroomId);
             if (classroom != null && classroom.TeacherId == GetCurrentUserId())
             {
-                _homeworkRepo.Delete(id);
+                var hw = _homeworkRepo.GetById(id);
+                if (hw != null && hw.ClassroomId == classroomId)
+                {
+                    if (!string.IsNullOrEmpty(hw.FilePath))
+                    {
+                        string relativePath = hw.FilePath.TrimStart('/');
+                        string physicalPath = Path.Combine(_env.WebRootPath, relativePath);
+                        if (System.IO.File.Exists(physicalPath))
+                        {
+                            System.IO.File.Delete(physicalPath);
+                        }
+                    }
+                    _homeworkRepo.Delete(id);
+                }
             }
             return RedirectToAction("ClassDetails", new { id = classroomId });
         }

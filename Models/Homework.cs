@@ -22,5 +22,8 @@ namespace Internet_Programciligi.Models
 
         public int? StudentId { get; set; }
         public User Student { get; set; }
+
+        public string FileName { get; set; }
+        public string FilePath { get; set; }
     }
 }

@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Sınıf Detayı";
     var students = ViewBag.Students as List<User>;
-    var allStudents = ViewBag.AllStudents as List<User>;
+    var availableStudents = ViewBag.AvailableStudents as List<User>;
     var homeworks = ViewBag.Homeworks as List<Homework>;
 }
 
@@ -12,18 +12,30 @@
     <div class="col-md-5">
         <h5>Öğrenciler</h5>
 
-        <form asp-action="AddStudent" method="post" class="mb-3">
-            <input type="hidden" name="classroomId" value="@Model.Id" />
-            <div class="mb-2">
-                <select name="studentId" class="form-control">
-                    @foreach (var s in allStudents)
+        <button type="button" class="btn btn-primary btn-sm mb-2" data-bs-toggle="collapse" data-bs-target="#addStudentBox">Öğrenci Ekle</button>
+
+        <div class="collapse mb-3" id="addStudentBox">
+            @if (availableStudents.Count == 0)
+            {
+                <p class="text-muted">Eklenecek öğrenci yok.</p>
+            }
+            else
+            {
+                <ul class="list-group">
+                    @foreach (var s in availableStudents)
                     {
-                        <option value="@s.Id">@s.FullName (@s.Username)</option>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@s.FullName (@s.Username)</span>
+                            <form asp-action="AddStudent" method="post">
+                                <input type="hidden" name="classroomId" value="@Model.Id" />
+                                <input type="hidden" name="studentId" value="@s.Id" />
+                                <button type="submit" class="btn btn-success btn-sm">Ekle</button>
+                            </form>
+                        </li>
                     }
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">Öğrenci Ekle</button>
-        </form>
+                </ul>
+            }
+        </div>
 
         <table class="table table-bordered">
             <thead>
@@ -63,9 +75,17 @@
             <tbody>
                 @foreach (var hw in homeworks)
                 {
+                    var kalan = hw.DueDate - DateTime.Now;
                     <tr>
                         <td>@hw.Title</td>
-                        <td>@hw.Description</td>
+                        <td>
+                            @hw.Description
+                            @if (!string.IsNullOrEmpty(hw.FilePath))
+                            {
+                                <br />
+                                <a href="@hw.FilePath" download="@hw.FileName">@hw.FileName</a>
+                            }
+                        </td>
                         <td>
                             @if (hw.StudentId == null)
                             {
@@ -76,7 +96,25 @@
                                 <span class="badge bg-warning text-dark">@hw.Student.FullName</span>
                             }
                         </td>
-                        <td>@hw.DueDate.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @hw.DueDate.ToString("dd.MM.yyyy HH:mm")
+                            <br />
+                            @if (kalan.TotalSeconds <= 0)
+                            {
+                                <span class="text-danger fw-bold">Süresi doldu</span>
+                            }
+                            else if (kalan.TotalDays <= 7)
+                            {
+                                if (kalan.TotalHours < 24)
+                                {
+                                    <span class="text-danger fw-bold">Son gün (@((int)kalan.TotalHours) saat kaldı)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-bold">@((int)Math.Ceiling(kalan.TotalDays)) gün kaldı</span>
+                                }
+                            }
+                        </td>
                         <td>
                             <a asp-action="DeleteHomework" asp-route-id="@hw.Id" asp-route-classroomId="@Model.Id" class="btn btn-danger btn-sm">Sil</a>
                         </td>
