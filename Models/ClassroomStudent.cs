@@ -1,0 +1,13 @@
+namespace Internet_Programciligi.Models
+{
+    public class ClassroomStudent
+    {
+        public int Id { get; set; }
+
+        public int ClassroomId { get; set; }
+        public Classroom Classroom { get; set; } = null!;
+
+        public int StudentId { get; set; }
+        public User Student { get; set; } = null!;
+    }
+}

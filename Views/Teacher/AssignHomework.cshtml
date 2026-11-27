@@ -1,0 +1,100 @@
+@model HomeworkCreateViewModel
+@{
+    ViewData["Title"] = "Ödev Ata";
+    var classrooms = ViewBag.Classrooms as List<Classroom> ?? new List<Classroom>();
+}
+
+<h3 class="mb-3">Ödev Ata</h3>
+
+@if (!classrooms.Any())
+{
+    <div class="alert alert-warning">
+        Ödev atamak için önce bir sınıf oluşturmalısınız.
+        <a asp-action="Index" class="alert-link">Sınıflarım sayfasına git</a>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm" style="max-width: 650px;">
+        <div class="card-body">
+            <form asp-action="AssignHomework" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="ClassroomId" class="form-label">Sınıf</label>
+                    <select asp-for="ClassroomId" class="form-select" id="ClassroomId">
+                        @foreach (var c in classrooms)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ClassroomId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="StudentId" class="form-label">Hedef Öğrenci</label>
+                    <select asp-for="StudentId" class="form-select" id="StudentId">
+                        <option value="">Tüm Sınıf</option>
+                    </select>
+                    <span asp-validation-for="StudentId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Ödev Başlığı</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Açıklama</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DueDate" class="form-label">Son Teslim Tarihi</label>
+                    <input asp-for="DueDate" type="date" class="form-control" />
+                    <span asp-validation-for="DueDate" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Ödevi Ata</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function loadClassStudents(classroomId, selectedStudentId) {
+            var $studentSelect = $('#StudentId');
+            $studentSelect.empty().append('<option value="">Tüm Sınıf</option>');
+            if (!classroomId) return;
+
+            $.get('/Teacher/GetClassStudents', { classroomId: classroomId }, function (students) {
+                $.each(students, function (i, s) {
+                    var $opt = $('<option>', { value: s.id, text: s.fullName });
+                    if (selectedStudentId && String(s.id) === String(selectedStudentId)) {
+                        $opt.prop('selected', true);
+                    }
+                    $studentSelect.append($opt);
+                });
+            });
+        }
+
+        $(document).ready(function () {
+            var initialClassroomId = $('#ClassroomId').val();
+            var initialStudentId = '@Model.StudentId';
+            if (initialClassroomId) {
+                loadClassStudents(initialClassroomId, initialStudentId);
+            }
+
+            $('#ClassroomId').on('change', function () {
+                loadClassStudents($(this).val(), null);
+            });
+        });
+    </script>
+}
