@@ -4,6 +4,8 @@
     var classrooms = ViewBag.Classrooms as List<Classroom>;
 }
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+
 <h3 class="mb-3">Ödev Ver</h3>
 
 <form asp-action="AddHomework" method="post" enctype="multipart/form-data" class="col-md-6">
@@ -40,7 +42,7 @@
 
     <div class="mb-2">
         <label asp-for="DueDate" class="form-label"></label>
-        <input asp-for="DueDate" type="datetime-local" value="@Model.DueDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" />
+        <input asp-for="DueDate" type="text" id="DueDate" value="@Model.DueDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" />
         <span asp-validation-for="DueDate" class="text-danger"></span>
     </div>
 
@@ -55,7 +57,18 @@
 </form>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
     <script>
+        flatpickr("#DueDate", {
+            locale: "tr",
+            enableTime: true,
+            time_24hr: true,
+            dateFormat: "Y-m-d\\TH:i",
+            altInput: true,
+            altFormat: "d.m.Y H:i"
+        });
+
         $("#ClassroomId").change(function () {
             var classroomId = $(this).val();
             $("#StudentId").empty();
