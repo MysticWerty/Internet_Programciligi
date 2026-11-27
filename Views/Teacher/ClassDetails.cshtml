@@ -1,126 +1,88 @@
 @model Classroom
 @{
-    ViewData["Title"] = Model.Name + " - Sınıf Detayı";
-    var availableStudents = ViewBag.AvailableStudents as List<User> ?? new List<User>();
+    ViewData["Title"] = "Sınıf Detayı";
+    var students = ViewBag.Students as List<User>;
+    var allStudents = ViewBag.AllStudents as List<User>;
+    var homeworks = ViewBag.Homeworks as List<Homework>;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h3 class="mb-0">@Model.Name</h3>
-        <small class="text-muted">@Model.ClassroomStudents.Count öğrenci • @Model.Homeworks.Count ödev</small>
-    </div>
-    <div class="d-flex gap-2">
-        <a class="btn btn-primary btn-sm" asp-action="AssignHomework" asp-route-classroomId="@Model.Id">+ Bu Sınıfa Ödev Ata</a>
-        <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Sınıflara Dön</a>
-    </div>
-</div>
+<h3 class="mb-3">@Model.Name</h3>
 
-<div class="row g-4">
-    <div class="col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-header fw-semibold">Sınıftaki Öğrenciler</div>
-            <div class="card-body">
-                @if (availableStudents.Any())
-                {
-                    <form asp-action="AddStudent" method="post" class="row g-2 mb-3">
-                        <input type="hidden" name="classroomId" value="@Model.Id" />
-                        <div class="col">
-                            <select name="studentId" class="form-select form-select-sm" required>
-                                <option value="">Öğrenci seçiniz...</option>
-                                @foreach (var s in availableStudents)
-                                {
-                                    <option value="@s.Id">@s.FullName (@s.Username)</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-auto">
-                            <button type="submit" class="btn btn-success btn-sm">Ekle</button>
-                        </div>
-                    </form>
-                }
-                else
-                {
-                    <p class="text-muted small mb-3">Eklenebilecek başka öğrenci bulunmuyor.</p>
-                }
+<div class="row">
+    <div class="col-md-5">
+        <h5>Öğrenciler</h5>
 
-                @if (!Model.ClassroomStudents.Any())
-                {
-                    <p class="text-muted mb-0">Bu sınıfta henüz öğrenci yok.</p>
-                }
-                else
-                {
-                    <ul class="list-group list-group-flush">
-                        @foreach (var cs in Model.ClassroomStudents.OrderBy(x => x.Student.FullName))
-                        {
-                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                <span>@cs.Student.FullName <small class="text-muted">(@cs.Student.Username)</small></span>
-                                <form asp-action="RemoveStudent" method="post" class="d-inline">
-                                    <input type="hidden" name="classroomId" value="@Model.Id" />
-                                    <input type="hidden" name="studentId" value="@cs.StudentId" />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Çıkar</button>
-                                </form>
-                            </li>
-                        }
-                    </ul>
-                }
+        <form asp-action="AddStudent" method="post" class="mb-3">
+            <input type="hidden" name="classroomId" value="@Model.Id" />
+            <div class="mb-2">
+                <select name="studentId" class="form-control">
+                    @foreach (var s in allStudents)
+                    {
+                        <option value="@s.Id">@s.FullName (@s.Username)</option>
+                    }
+                </select>
             </div>
-        </div>
+            <button type="submit" class="btn btn-primary btn-sm">Öğrenci Ekle</button>
+        </form>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in students)
+                {
+                    <tr>
+                        <td>@s.FullName</td>
+                        <td>
+                            <a asp-action="RemoveStudent" asp-route-classroomId="@Model.Id" asp-route-studentId="@s.Id" class="btn btn-danger btn-sm">Çıkar</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 
-    <div class="col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-header fw-semibold">Sınıf Ödevleri</div>
-            <div class="card-body">
-                @if (!Model.Homeworks.Any())
+    <div class="col-md-7">
+        <h5>Ödevler</h5>
+        <a asp-action="AddHomework" class="btn btn-primary btn-sm mb-2">Ödev Ver</a>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Başlık</th>
+                    <th>Açıklama</th>
+                    <th>Hedef</th>
+                    <th>Son Tarih</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hw in homeworks)
                 {
-                    <p class="text-muted mb-0">Bu sınıfa henüz ödev atanmamış.</p>
+                    <tr>
+                        <td>@hw.Title</td>
+                        <td>@hw.Description</td>
+                        <td>
+                            @if (hw.StudentId == null)
+                            {
+                                <span class="badge bg-primary">Tüm Sınıf</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">@hw.Student.FullName</span>
+                            }
+                        </td>
+                        <td>@hw.DueDate.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <a asp-action="DeleteHomework" asp-route-id="@hw.Id" asp-route-classroomId="@Model.Id" class="btn btn-danger btn-sm">Sil</a>
+                        </td>
+                    </tr>
                 }
-                else
-                {
-                    <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Başlık</th>
-                                    <th>Hedef</th>
-                                    <th>Son Teslim</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var hw in Model.Homeworks.OrderBy(h => h.DueDate))
-                                {
-                                    <tr>
-                                        <td>
-                                            <div class="fw-semibold">@hw.Title</div>
-                                            <small class="text-muted">@hw.Description</small>
-                                        </td>
-                                        <td>
-                                            @if (hw.StudentId == null)
-                                            {
-                                                <span class="badge bg-primary">Tüm Sınıf</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="badge bg-warning text-dark">@hw.Student?.FullName</span>
-                                            }
-                                        </td>
-                                        <td>@hw.DueDate.ToString("dd.MM.yyyy")</td>
-                                        <td class="text-end">
-                                            <form asp-action="DeleteHomework" method="post" class="d-inline"
-                                                  onsubmit="return confirm('Bu ödevi silmek istediğinize emin misiniz?');">
-                                                <input type="hidden" name="id" value="@hw.Id" />
-                                                <input type="hidden" name="classroomId" value="@Model.Id" />
-                                                <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-            </div>
-        </div>
+            </tbody>
+        </table>
     </div>
 </div>

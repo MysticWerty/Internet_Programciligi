@@ -3,54 +3,45 @@
     ViewData["Title"] = "Kayıt Ol";
 }
 
-<div class="row justify-content-center mt-4">
+<div class="row justify-content-center">
     <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0">Yeni Hesap Oluştur</h5>
+        <h3 class="mb-3">Kayıt Ol</h3>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form asp-controller="Home" asp-action="Register" method="post">
+            <div class="mb-2">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
             </div>
-            <div class="card-body">
-                <form asp-controller="Home" asp-action="Register" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label">Ad Soyad</label>
-                        <input asp-for="FullName" class="form-control" />
-                        <span asp-validation-for="FullName" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Username" class="form-label">Kullanıcı Adı</label>
-                        <input asp-for="Username" class="form-control" />
-                        <span asp-validation-for="Username" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label">Şifre</label>
-                        <input asp-for="Password" class="form-control" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Role" class="form-label">Rol</label>
-                        <select asp-for="Role" class="form-select">
-                            <option value="Student">Öğrenci</option>
-                            <option value="Teacher">Öğretmen</option>
-                        </select>
-                        <span asp-validation-for="Role" class="text-danger"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-success w-100">Kayıt Ol</button>
-                </form>
-
-                <div class="text-center mt-3">
-                    <a asp-controller="Home" asp-action="Index">Giriş Sayfasına Dön</a>
-                </div>
+            <div class="mb-2">
+                <label asp-for="Username" class="form-label"></label>
+                <input asp-for="Username" class="form-control" />
+                <span asp-validation-for="Username" class="text-danger"></span>
             </div>
-        </div>
+
+            <div class="mb-2">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-control">
+                    <option value="Student">Öğrenci</option>
+                    <option value="Teacher">Öğretmen</option>
+                </select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm mt-2">Kayıt Ol</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm mt-2">Giriş Sayfası</a>
+        </form>
     </div>
 </div>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

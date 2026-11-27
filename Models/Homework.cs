@@ -6,19 +6,21 @@ namespace Internet_Programciligi.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Başlık zorunludur.")]
-        public string Title { get; set; } = string.Empty;
+        [Display(Name = "Başlık")]
+        [Required(ErrorMessage = "Başlık giriniz.")]
+        public string Title { get; set; }
 
-        [Required(ErrorMessage = "Açıklama zorunludur.")]
-        public string Description { get; set; } = string.Empty;
+        [Display(Name = "Açıklama")]
+        [Required(ErrorMessage = "Açıklama giriniz.")]
+        public string Description { get; set; }
 
+        [Display(Name = "Son Teslim Tarihi")]
         public DateTime DueDate { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public int ClassroomId { get; set; }
-        public Classroom Classroom { get; set; } = null!;
+        public Classroom Classroom { get; set; }
 
         public int? StudentId { get; set; }
-        public User? Student { get; set; }
+        public User Student { get; set; }
     }
 }

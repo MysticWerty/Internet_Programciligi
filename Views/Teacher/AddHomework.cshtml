@@ -1,0 +1,72 @@
+@model HomeworkViewModel
+@{
+    ViewData["Title"] = "Ödev Ver";
+    var classrooms = ViewBag.Classrooms as List<Classroom>;
+}
+
+<h3 class="mb-3">Ödev Ver</h3>
+
+<form asp-action="AddHomework" method="post" class="col-md-6">
+    <div class="mb-2">
+        <label asp-for="ClassroomId" class="form-label"></label>
+        <select asp-for="ClassroomId" class="form-control" id="ClassroomId">
+            <option value="">Sınıf Seçiniz</option>
+            @foreach (var c in classrooms)
+            {
+                <option value="@c.Id">@c.Name</option>
+            }
+        </select>
+        <span asp-validation-for="ClassroomId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="StudentId" class="form-label"></label>
+        <select asp-for="StudentId" class="form-control" id="StudentId">
+            <option value="">Tüm Sınıf</option>
+        </select>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="DueDate" class="form-label"></label>
+        <input asp-for="DueDate" type="date" class="form-control" />
+        <span asp-validation-for="DueDate" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm mt-2">Ödev Ekle</button>
+    <a asp-action="Index" class="btn btn-secondary btn-sm mt-2">İptal</a>
+</form>
+
+@section Scripts {
+    <script>
+        $("#ClassroomId").change(function () {
+            var classroomId = $(this).val();
+            $("#StudentId").empty();
+            $("#StudentId").append('<option value="">Tüm Sınıf</option>');
+
+            if (classroomId) {
+                $.ajax({
+                    url: "/Teacher/GetStudentsByClass",
+                    type: "GET",
+                    data: { classroomId: classroomId },
+                    success: function (data) {
+                        $.each(data, function (i, item) {
+                            $("#StudentId").append('<option value="' + item.id + '">' + item.fullName + '</option>');
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+}

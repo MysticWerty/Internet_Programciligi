@@ -6,16 +6,20 @@ namespace Internet_Programciligi.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Ad Soyad zorunludur.")]
-        public string FullName { get; set; } = string.Empty;
+        [Display(Name = "Ad Soyad")]
+        [Required(ErrorMessage = "Ad Soyad giriniz.")]
+        public string FullName { get; set; }
 
-        [Required(ErrorMessage = "Kullanıcı adı zorunludur.")]
-        public string Username { get; set; } = string.Empty;
+        [Display(Name = "Kullanıcı Adı")]
+        [Required(ErrorMessage = "Kullanıcı adı giriniz.")]
+        public string Username { get; set; }
 
-        [Required(ErrorMessage = "Şifre zorunludur.")]
-        public string Password { get; set; } = string.Empty;
+        [Display(Name = "Şifre")]
+        [Required(ErrorMessage = "Şifre giriniz.")]
+        public string Password { get; set; }
 
-        [Required]
-        public string Role { get; set; } = "Student";
+        [Display(Name = "Rol")]
+        [Required(ErrorMessage = "Rol seçiniz.")]
+        public string Role { get; set; }
     }
 }

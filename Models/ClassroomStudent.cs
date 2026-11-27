@@ -3,11 +3,9 @@ namespace Internet_Programciligi.Models
     public class ClassroomStudent
     {
         public int Id { get; set; }
-
         public int ClassroomId { get; set; }
-        public Classroom Classroom { get; set; } = null!;
-
+        public Classroom Classroom { get; set; }
         public int StudentId { get; set; }
-        public User Student { get; set; } = null!;
+        public User Student { get; set; }
     }
 }

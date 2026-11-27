@@ -1,0 +1,17 @@
+@model Classroom
+@{
+    ViewData["Title"] = "Yeni Sınıf Ekle";
+}
+
+<h3 class="mb-3">Yeni Sınıf Ekle</h3>
+
+<form asp-action="AddClass" method="post" class="col-md-5">
+    <div class="mb-2">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm mt-2">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary btn-sm mt-2">Geri Dön</a>
+</form>

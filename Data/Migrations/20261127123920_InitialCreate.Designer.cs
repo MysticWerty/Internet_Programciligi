@@ -9,10 +9,10 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Internet_Programciligi.Migrations
+namespace Internet_Programciligi.Data.Migrations
 {
-    [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261127121702_InitialCreate")]
+    [DbContext(typeof(AppDbContext))]
+    [Migration("20261127123920_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -81,9 +81,6 @@ namespace Internet_Programciligi.Migrations
                     b.Property<int>("ClassroomId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -129,14 +126,37 @@ namespace Internet_Programciligi.Migrations
 
                     b.Property<string>("Username")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Username")
-                        .IsUnique();
-
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            FullName = "Ahmet Hoca",
+                            Password = "1234",
+                            Role = "Teacher",
+                            Username = "ogretmen"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            FullName = "Ali Yılmaz",
+                            Password = "1234",
+                            Role = "Student",
+                            Username = "ali"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            FullName = "Ayşe Demir",
+                            Password = "1234",
+                            Role = "Student",
+                            Username = "ayse"
+                        });
                 });
 
             modelBuilder.Entity("Internet_Programciligi.Models.Classroom", b =>
@@ -153,9 +173,9 @@ namespace Internet_Programciligi.Migrations
             modelBuilder.Entity("Internet_Programciligi.Models.ClassroomStudent", b =>
                 {
                     b.HasOne("Internet_Programciligi.Models.Classroom", "Classroom")
-                        .WithMany("ClassroomStudents")
+                        .WithMany()
                         .HasForeignKey("ClassroomId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Internet_Programciligi.Models.User", "Student")
@@ -172,9 +192,9 @@ namespace Internet_Programciligi.Migrations
             modelBuilder.Entity("Internet_Programciligi.Models.Homework", b =>
                 {
                     b.HasOne("Internet_Programciligi.Models.Classroom", "Classroom")
-                        .WithMany("Homeworks")
+                        .WithMany()
                         .HasForeignKey("ClassroomId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Internet_Programciligi.Models.User", "Student")
@@ -185,13 +205,6 @@ namespace Internet_Programciligi.Migrations
                     b.Navigation("Classroom");
 
                     b.Navigation("Student");
-                });
-
-            modelBuilder.Entity("Internet_Programciligi.Models.Classroom", b =>
-                {
-                    b.Navigation("ClassroomStudents");
-
-                    b.Navigation("Homeworks");
                 });
 #pragma warning restore 612, 618
         }

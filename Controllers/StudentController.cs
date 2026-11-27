@@ -1,39 +1,35 @@
 using System.Security.Claims;
-using Internet_Programciligi.Models;
 using Internet_Programciligi.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Internet_Programciligi.Controllers
 {
     [Authorize(Roles = "Student")]
-    public class StudentController(
-        IRepository<ClassroomStudent> csRepo,
-        IRepository<Homework> homeworkRepo) : Controller
+    public class StudentController : Controller
     {
-        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        private readonly ClassroomRepository _classroomRepo;
+        private readonly HomeworkRepository _homeworkRepo;
 
-        [HttpGet]
+        public StudentController(ClassroomRepository classroomRepo, HomeworkRepository homeworkRepo)
+        {
+            _classroomRepo = classroomRepo;
+            _homeworkRepo = homeworkRepo;
+        }
+
         public IActionResult Index()
         {
-            var classrooms = csRepo.Query()
-                .Where(cs => cs.StudentId == CurrentUserId)
-                .Include(cs => cs.Classroom)
-                    .ThenInclude(c => c.Teacher)
-                .Select(cs => cs.Classroom)
-                .OrderBy(c => c.Name)
-                .ToList();
+            int studentId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var classes = _classroomRepo.GetClassesByStudentId(studentId);
 
-            var classroomIds = classrooms.Select(c => c.Id).ToList();
+            var classIds = new List<int>();
+            foreach (var c in classes)
+            {
+                classIds.Add(c.Id);
+            }
 
-            var homeworks = homeworkRepo.Query()
-                .Where(h => classroomIds.Contains(h.ClassroomId) && (h.StudentId == null || h.StudentId == CurrentUserId))
-                .Include(h => h.Classroom)
-                .OrderBy(h => h.DueDate)
-                .ToList();
-
-            ViewBag.Classrooms = classrooms;
+            var homeworks = _homeworkRepo.GetForStudent(studentId, classIds);
+            ViewBag.Classrooms = classes;
             return View(homeworks);
         }
     }

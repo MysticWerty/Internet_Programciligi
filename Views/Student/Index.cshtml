@@ -1,72 +1,47 @@
 @model List<Homework>
 @{
     ViewData["Title"] = "Ödevlerim";
-    var classrooms = ViewBag.Classrooms as List<Classroom> ?? new List<Classroom>();
+    var classrooms = ViewBag.Classrooms as List<Classroom>;
 }
 
 <h3 class="mb-3">Kayıtlı Sınıflarım</h3>
-@if (!classrooms.Any())
-{
-    <div class="alert alert-secondary mb-4">Henüz hiçbir sınıfa kayıtlı değilsiniz.</div>
-}
-else
-{
-    <div class="row g-3 mb-4">
-        @foreach (var c in classrooms)
-        {
-            <div class="col-md-4">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title mb-1">@c.Name</h5>
-                        <p class="card-text text-muted small mb-0">Öğretmen: @c.Teacher.FullName</p>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-}
+<ul class="list-group mb-4">
+    @foreach (var c in classrooms)
+    {
+        <li class="list-group-item">@c.Name - Öğretmen: @c.Teacher.FullName</li>
+    }
+</ul>
 
 <h3 class="mb-3">Ödevlerim</h3>
-@if (!Model.Any())
-{
-    <div class="alert alert-info">Size atanmış bir ödev bulunmuyor.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle bg-white">
-            <thead class="table-light">
-                <tr>
-                    <th>Sınıf</th>
-                    <th>Başlık</th>
-                    <th>Açıklama</th>
-                    <th>Tür</th>
-                    <th>Veriliş Tarihi</th>
-                    <th>Son Teslim</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var hw in Model)
-                {
-                    <tr>
-                        <td>@hw.Classroom.Name</td>
-                        <td class="fw-semibold">@hw.Title</td>
-                        <td>@hw.Description</td>
-                        <td>
-                            @if (hw.StudentId == null)
-                            {
-                                <span class="badge bg-primary">Tüm Sınıf</span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-warning text-dark">Kişisel</span>
-                            }
-                        </td>
-                        <td>@hw.CreatedAt.ToString("dd.MM.yyyy")</td>
-                        <td>@hw.DueDate.ToString("dd.MM.yyyy")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Sınıf</th>
+            <th>Başlık</th>
+            <th>Açıklama</th>
+            <th>Son Teslim</th>
+            <th>Tür</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var hw in Model)
+        {
+            <tr>
+                <td>@hw.Classroom.Name</td>
+                <td>@hw.Title</td>
+                <td>@hw.Description</td>
+                <td>@hw.DueDate.ToString("dd.MM.yyyy")</td>
+                <td>
+                    @if (hw.StudentId == null)
+                    {
+                        <span class="badge bg-primary">Tüm Sınıf</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Kişisel</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
