@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using AutoMapper;
 using Internet_Programciligi.Hubs;
+using Internet_Programciligi.Mapping;
 using Internet_Programciligi.Models;
 using Internet_Programciligi.ViewModels;
 using Microsoft.AspNetCore.Identity;
@@ -14,13 +14,13 @@ namespace Internet_Programciligi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly IHubContext<AdminHub> _hub;
-        private readonly IMapper _mapper;
+        private readonly AppMapper _mapper;
 
         public HomeController(
             UserManager<User> userManager,
             SignInManager<User> signInManager,
             IHubContext<AdminHub> hub,
-            IMapper mapper)
+            AppMapper mapper)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -155,7 +155,7 @@ namespace Internet_Programciligi.Controllers
                 role = "Student";
             }
 
-            var user = _mapper.Map<User>(model);
+            var user = _mapper.ToUser(model);
 
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)

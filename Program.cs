@@ -43,7 +43,7 @@ builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<ClassroomRepository>();
 builder.Services.AddScoped<HomeworkRepository>();
 builder.Services.AddScoped<SubmissionRepository>();
-builder.Services.AddAutoMapper(typeof(MapProfile));
+builder.Services.AddScoped<AppMapper>();
 builder.Services.AddSignalR();
 builder.Services.AddControllersWithViews();
 

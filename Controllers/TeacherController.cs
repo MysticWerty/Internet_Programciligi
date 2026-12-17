@@ -1,6 +1,6 @@
 using System.Security.Claims;
-using AutoMapper;
 using Internet_Programciligi.Hubs;
+using Internet_Programciligi.Mapping;
 using Internet_Programciligi.Models;
 using Internet_Programciligi.Repositories;
 using Internet_Programciligi.ViewModels;
@@ -19,7 +19,7 @@ namespace Internet_Programciligi.Controllers
         private readonly SubmissionRepository _submissionRepo;
         private readonly IWebHostEnvironment _env;
         private readonly IHubContext<AdminHub> _hub;
-        private readonly IMapper _mapper;
+        private readonly AppMapper _mapper;
 
         public TeacherController(
             ClassroomRepository classroomRepo,
@@ -28,7 +28,7 @@ namespace Internet_Programciligi.Controllers
             SubmissionRepository submissionRepo,
             IWebHostEnvironment env,
             IHubContext<AdminHub> hub,
-            IMapper mapper)
+            AppMapper mapper)
         {
             _classroomRepo = classroomRepo;
             _homeworkRepo = homeworkRepo;
@@ -284,9 +284,7 @@ namespace Internet_Programciligi.Controllers
                 filePath = "/uploads/" + uniqueName;
             }
 
-            var hw = _mapper.Map<Homework>(model);
-            hw.FileName = fileName;
-            hw.FilePath = filePath;
+            var hw = _mapper.ToHomework(model, fileName, filePath);
 
             _homeworkRepo.Add(hw);
             await _hub.Clients.All.SendAsync("ReceiveNotification", "Yeni ödev verildi: " + hw.Title + " (" + classroom.Name + ")", DateTime.Now.ToString("HH:mm:ss"));
@@ -310,7 +308,7 @@ namespace Internet_Programciligi.Controllers
             ViewBag.ExistingFileName = hw.FileName;
             ViewBag.ExistingFilePath = hw.FilePath;
 
-            var model = _mapper.Map<HomeworkViewModel>(hw);
+            var model = _mapper.ToHomeworkViewModel(hw);
 
             return View(model);
         }
@@ -396,7 +394,7 @@ namespace Internet_Programciligi.Controllers
                 existing.FilePath = null;
             }
 
-            _mapper.Map(model, existing);
+            _mapper.MapToHomework(model, existing);
 
             _homeworkRepo.Update(existing);
             TempData["Success"] = "Ödev güncellendi.";

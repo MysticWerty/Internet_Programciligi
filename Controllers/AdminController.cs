@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using AutoMapper;
+using Internet_Programciligi.Mapping;
 using Internet_Programciligi.Models;
 using Internet_Programciligi.Repositories;
 using Internet_Programciligi.ViewModels;
@@ -19,7 +19,7 @@ namespace Internet_Programciligi.Controllers
         private readonly IWebHostEnvironment _env;
         private readonly UserManager<User> _userManager;
         private readonly RoleManager<IdentityRole<int>> _roleManager;
-        private readonly IMapper _mapper;
+        private readonly AppMapper _mapper;
 
         public AdminController(
             UserRepository userRepo,
@@ -29,7 +29,7 @@ namespace Internet_Programciligi.Controllers
             IWebHostEnvironment env,
             UserManager<User> userManager,
             RoleManager<IdentityRole<int>> roleManager,
-            IMapper mapper)
+            AppMapper mapper)
         {
             _userRepo = userRepo;
             _classroomRepo = classroomRepo;
@@ -113,8 +113,7 @@ namespace Internet_Programciligi.Controllers
                     }
                 }
 
-                var item = _mapper.Map<AdminUserViewModel>(u);
-                item.Roles = roles.ToList();
+                var item = _mapper.ToAdminUserViewModel(u, roles.ToList());
                 result.Add(item);
             }
 
@@ -146,7 +145,7 @@ namespace Internet_Programciligi.Controllers
                 return View(model);
             }
 
-            var user = _mapper.Map<User>(model);
+            var user = _mapper.ToUser(model);
 
             var result = await _userManager.CreateAsync(user, model.Password);
             if (!result.Succeeded)
@@ -175,7 +174,7 @@ namespace Internet_Programciligi.Controllers
                 return RedirectToAction("Users");
             }
 
-            var model = _mapper.Map<AdminUserViewModel>(user);
+            var model = _mapper.ToAdminUserViewModel(user);
 
             return View(model);
         }
@@ -195,7 +194,7 @@ namespace Internet_Programciligi.Controllers
                 return RedirectToAction("Users");
             }
 
-            _mapper.Map(model, user);
+            _mapper.MapToUser(model, user);
 
             var updateResult = await _userManager.UpdateAsync(user);
             if (!updateResult.Succeeded)
@@ -306,7 +305,7 @@ namespace Internet_Programciligi.Controllers
             var allRoles = _roleManager.Roles.ToList();
             var userRoles = await _userManager.GetRolesAsync(user);
 
-            var model = _mapper.Map<UserRoleViewModel>(user);
+            var model = _mapper.ToUserRoleViewModel(user);
 
             foreach (var r in allRoles)
             {
@@ -583,9 +582,7 @@ namespace Internet_Programciligi.Controllers
                 filePath = "/uploads/" + uniqueName;
             }
 
-            var hw = _mapper.Map<Homework>(model);
-            hw.FileName = fileName;
-            hw.FilePath = filePath;
+            var hw = _mapper.ToHomework(model, fileName, filePath);
 
             _homeworkRepo.Add(hw);
             TempData["Success"] = "Ödev oluşturuldu.";
@@ -607,7 +604,7 @@ namespace Internet_Programciligi.Controllers
             ViewBag.ExistingFileName = hw.FileName;
             ViewBag.ExistingFilePath = hw.FilePath;
 
-            var model = _mapper.Map<HomeworkViewModel>(hw);
+            var model = _mapper.ToHomeworkViewModel(hw);
 
             return View(model);
         }
@@ -686,7 +683,7 @@ namespace Internet_Programciligi.Controllers
                 existing.FilePath = null;
             }
 
-            _mapper.Map(model, existing);
+            _mapper.MapToHomework(model, existing);
 
             _homeworkRepo.Update(existing);
             TempData["Success"] = "Ödev güncellendi.";
