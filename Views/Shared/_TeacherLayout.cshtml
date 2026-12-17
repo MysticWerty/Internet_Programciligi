@@ -17,12 +17,10 @@
             document.body.classList.add("dark-theme");
         }
     </script>
-    <a href="#main-content" class="visually-hidden-focusable">İçeriğe geç</a>
-
     <nav class="navbar navbar-mono px-3 flex-wrap gap-2">
         <a class="navbar-brand" asp-controller="Teacher" asp-action="Index">Ödev Portalı | Öğretmen</a>
         <div class="d-flex align-items-center flex-wrap gap-2">
-            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Temayı değiştir" class="btn btn-mono-outline btn-sm">Koyu Mod</button>
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="btn btn-mono-outline btn-sm">Koyu Mod</button>
             <span class="navbar-text me-1">@User.Identity.Name</span>
             <a class="btn btn-outline-danger btn-sm" asp-controller="Home" asp-action="Logout">Çıkış Yap</a>
         </div>
@@ -31,16 +29,14 @@
     <div class="container-fluid">
         <div class="row">
             <aside class="col-md-3 col-lg-2 sidebar-mono py-3">
-                <nav aria-label="Panel menüsü">
+                <nav>
                     <ul class="nav gap-1">
                         <li class="nav-item">
                             <a class="nav-link @(isClasses ? "active" : "")"
-                               aria-current="@(isClasses ? "page" : null)"
                                asp-controller="Teacher" asp-action="Index">Sınıflarım</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(currentAction == "AddHomework" ? "active" : "")"
-                               aria-current="@(currentAction == "AddHomework" ? "page" : null)"
                                asp-controller="Teacher" asp-action="AddHomework">Ödev Ver</a>
                         </li>
                     </ul>
@@ -49,7 +45,7 @@
             <main id="main-content" class="col-md-9 col-lg-10 py-4 px-4">
                 @if (TempData["Success"] != null)
                 {
-                    <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="status">
+                    <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="alert">
                         @TempData["Success"]
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                     </div>

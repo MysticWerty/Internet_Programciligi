@@ -83,6 +83,11 @@ namespace Internet_Programciligi.Repositories
             }
         }
 
+        public int CountStudentsInClass(int classroomId)
+        {
+            return _context.ClassroomStudents.Count(cs => cs.ClassroomId == classroomId);
+        }
+
         public List<User> GetStudentsInClass(int classroomId)
         {
             var records = _context.ClassroomStudents

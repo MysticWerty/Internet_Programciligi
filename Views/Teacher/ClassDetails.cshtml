@@ -34,7 +34,7 @@
                     {
                         <form asp-action="AddStudent" method="post">
                             <input type="hidden" name="classroomId" value="@Model.Id" />
-                            <input type="text" id="studentFilterInput" class="form-control form-control-sm mb-2" placeholder="Öğrenci ara..." aria-label="Öğrenci ara" />
+                            <input type="text" id="studentFilterInput" class="form-control form-control-sm mb-2" placeholder="Öğrenci ara..." />
                             <div class="form-check mb-2">
                                 <input class="form-check-input" type="checkbox" id="selectAllStudents" />
                                 <label class="form-check-label small fw-semibold" for="selectAllStudents">Tümünü Seç</label>
@@ -76,10 +76,9 @@
                                         <td>@s.FullName</td>
                                         <td>
                                             <form asp-action="RemoveStudent" method="post" class="d-inline" data-msg="@s.FullName öğrencisini sınıftan çıkarmak istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
-                                                @Html.AntiForgeryToken()
                                                 <input type="hidden" name="classroomId" value="@Model.Id" />
                                                 <input type="hidden" name="studentId" value="@s.Id" />
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@s.FullName çıkar">Çıkar</button>
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Çıkar</button>
                                             </form>
                                         </td>
                                     </tr>
@@ -128,7 +127,7 @@
                                             <div class="text-muted small">@shortDesc</div>
                                             @if (!string.IsNullOrEmpty(hw.FilePath))
                                             {
-                                                <a href="@hw.FilePath" download="@hw.FileName" class="btn btn-mono-outline btn-sm mt-1 text-truncate" style="max-width: 180px; display: inline-block; vertical-align: middle;">@hw.FileName</a>
+                                                <a href="@hw.FilePath" download="@hw.FileName" class="btn btn-mono-outline btn-sm mt-1 text-truncate file-chip">@hw.FileName</a>
                                             }
                                         </td>
                                         <td>
@@ -162,14 +161,13 @@
                                             }
                                         </td>
                                         <td>
-                                            <div class="d-flex flex-wrap gap-1">
-                                                <a asp-action="HomeworkSubmissions" asp-route-id="@hw.Id" class="btn btn-mono-outline btn-sm" aria-label="@hw.Title teslimleri">Teslimler</a>
-                                                <a asp-action="EditHomework" asp-route-id="@hw.Id" class="btn btn-mono-outline btn-sm" aria-label="@hw.Title düzenle">Düzenle</a>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <a asp-action="HomeworkSubmissions" asp-route-id="@hw.Id" class="btn btn-mono-outline btn-sm">Teslimler</a>
+                                                <a asp-action="EditHomework" asp-route-id="@hw.Id" class="btn btn-mono-outline btn-sm">Düzenle</a>
                                                 <form asp-action="DeleteHomework" method="post" class="d-inline" data-msg="@hw.Title ödevini silmek istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
-                                                    @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@hw.Id" />
                                                     <input type="hidden" name="classroomId" value="@Model.Id" />
-                                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@hw.Title sil">Sil</button>
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
                                                 </form>
                                             </div>
                                         </td>

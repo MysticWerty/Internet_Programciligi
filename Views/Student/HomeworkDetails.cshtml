@@ -41,7 +41,7 @@
                     @if (isSubmitted)
                     {
                         <span class="text-muted">@Model.DueDate.ToString("dd.MM.yyyy HH:mm")</span>
-                        <span class="badge badge-mono ms-1">✓ Teslim Edildi</span>
+                        <span class="badge badge-mono ms-1">Teslim Edildi</span>
                     }
                     else
                     {
@@ -92,7 +92,7 @@
                 {
                     <div class="alert alert-mono mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="badge badge-mono">✓ Teslim Edildi</span>
+                            <span class="badge badge-mono">Teslim Edildi</span>
                             <small class="text-muted">@submission.SubmittedAt.ToString("dd.MM.yyyy HH:mm")</small>
                         </div>
                         @if (!string.IsNullOrWhiteSpace(submission.Note))
@@ -101,7 +101,7 @@
                         }
                         @if (!string.IsNullOrEmpty(submission.FilePath))
                         {
-                            <a href="@submission.FilePath" download="@submission.FileName" class="btn btn-mono-outline btn-sm text-truncate" style="max-width: 100%; display: inline-block;">@submission.FileName</a>
+                            <a href="@submission.FilePath" download="@submission.FileName" class="btn btn-mono-outline btn-sm text-truncate file-chip">@submission.FileName</a>
                         }
                     </div>
                 }
@@ -113,7 +113,6 @@
                 else
                 {
                     <form asp-action="SubmitHomework" method="post" enctype="multipart/form-data" id="submitForm">
-                        @Html.AntiForgeryToken()
                         <input type="hidden" name="homeworkId" value="@Model.Id" />
                         <input type="hidden" name="classroomId" value="@classroomId" />
 
@@ -125,7 +124,7 @@
                         <div class="mb-3">
                             <label for="submissionFile" class="form-label">Dosya (Maks. 500 MB)</label>
                             <input type="file" id="submissionFile" name="file" class="form-control" />
-                            <span id="fileError" class="text-danger d-block" role="alert"></span>
+                            <span id="fileError" class="text-danger d-block"></span>
                         </div>
 
                         <div id="uploadProgressWrap" class="d-none mb-3">

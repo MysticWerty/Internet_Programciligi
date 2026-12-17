@@ -19,8 +19,6 @@
             document.body.classList.add("dark-theme");
         }
     </script>
-    <a href="#main-content" class="visually-hidden-focusable">İçeriğe geç</a>
-
     <nav class="navbar navbar-mono px-3 flex-wrap gap-2">
         <a class="navbar-brand" asp-controller="Admin" asp-action="Index">Ödev Portalı | Admin</a>
         <div class="d-flex align-items-center flex-wrap gap-2">
@@ -28,11 +26,11 @@
             <script>
                 if (sessionStorage.getItem("signalrLive") === "1") {
                     var s = document.getElementById("signalrStatus");
-                    s.textContent = "● Canlı";
+                    s.textContent = "Canlı";
                     s.className = "badge badge-mono";
                 }
             </script>
-            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Temayı değiştir" class="btn btn-mono-outline btn-sm">Koyu Mod</button>
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="btn btn-mono-outline btn-sm">Koyu Mod</button>
             <span class="navbar-text me-1">@User.Identity.Name</span>
             <a class="btn btn-outline-danger btn-sm" asp-controller="Home" asp-action="Logout">Çıkış Yap</a>
         </div>
@@ -41,41 +39,36 @@
     <div class="container-fluid">
         <div class="row">
             <aside class="col-md-3 col-lg-2 sidebar-mono py-3">
-                <nav aria-label="Panel menüsü">
+                <nav>
                     <ul class="nav gap-1">
                         <li class="nav-item">
                             <a class="nav-link @(currentAction == "Index" ? "active" : "")"
-                               aria-current="@(currentAction == "Index" ? "page" : null)"
                                asp-controller="Admin" asp-action="Index">Genel Bakış</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(isUsers ? "active" : "")"
-                               aria-current="@(isUsers ? "page" : null)"
                                asp-controller="Admin" asp-action="Users">Kullanıcılar</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(currentAction == "Roles" ? "active" : "")"
-                               aria-current="@(currentAction == "Roles" ? "page" : null)"
                                asp-controller="Admin" asp-action="Roles">Roller</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(isClassrooms ? "active" : "")"
-                               aria-current="@(isClassrooms ? "page" : null)"
                                asp-controller="Admin" asp-action="Classrooms">Sınıflar</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(isHomeworks ? "active" : "")"
-                               aria-current="@(isHomeworks ? "page" : null)"
                                asp-controller="Admin" asp-action="Homeworks">Ödevler</a>
                         </li>
                     </ul>
                 </nav>
             </aside>
             <main id="main-content" class="col-md-9 col-lg-10 py-4 px-4">
-                <div id="liveNotifications" aria-live="polite"></div>
+                <div id="liveNotifications"></div>
                 @if (TempData["Success"] != null)
                 {
-                    <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="status">
+                    <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="alert">
                         @TempData["Success"]
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                     </div>
@@ -168,7 +161,7 @@
 
             connection.onreconnected(function () {
                 sessionStorage.setItem("signalrLive", "1");
-                setSignalrStatus("● Canlı", true);
+                setSignalrStatus("Canlı", true);
             });
 
             connection.onclose(function () {
@@ -180,12 +173,12 @@
                 if (notificationsEl) {
                     var alertBox = document.createElement("div");
                     alertBox.className = "alert alert-success-mono alert-dismissible fade show mb-2";
-                    alertBox.setAttribute("role", "status");
+                    alertBox.setAttribute("role", "alert");
 
                     var timeEl = document.createElement("strong");
                     timeEl.textContent = time;
                     alertBox.appendChild(timeEl);
-                    alertBox.appendChild(document.createTextNode(" — " + message));
+                    alertBox.appendChild(document.createTextNode(" - " + message));
 
                     var closeBtn = document.createElement("button");
                     closeBtn.type = "button";
@@ -233,7 +226,7 @@
                 .then(function () {
                     if (pendingTimer) clearTimeout(pendingTimer);
                     sessionStorage.setItem("signalrLive", "1");
-                    setSignalrStatus("● Canlı", true);
+                    setSignalrStatus("Canlı", true);
                 })
                 .catch(function () {
                     if (pendingTimer) clearTimeout(pendingTimer);

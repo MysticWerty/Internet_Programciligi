@@ -17,7 +17,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h1 class="h3 mb-0">@hw.Title - Teslimler</h1>
-        <small class="text-muted">@hw.Classroom.Name • Son Teslim: @hw.DueDate.ToString("dd.MM.yyyy HH:mm")</small>
+        <small class="text-muted">@hw.Classroom.Name - Son Teslim: @hw.DueDate.ToString("dd.MM.yyyy HH:mm")</small>
     </div>
     <a asp-action="ClassDetails" asp-route-id="@hw.ClassroomId" class="btn btn-mono-outline btn-sm">Sınıfa Dön</a>
 </div>
@@ -54,7 +54,7 @@
                                 <td>
                                     @if (!string.IsNullOrEmpty(s.FilePath))
                                     {
-                                        <a href="@s.FilePath" download="@s.FileName" class="btn btn-mono-outline btn-sm text-truncate" style="max-width: 180px; display: inline-block; vertical-align: middle;">@s.FileName</a>
+                                        <a href="@s.FilePath" download="@s.FileName" class="btn btn-mono-outline btn-sm text-truncate file-chip">@s.FileName</a>
                                     }
                                     else
                                     {

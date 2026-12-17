@@ -17,13 +17,11 @@
             document.body.classList.add("dark-theme");
         }
     </script>
-    <a href="#main-content" class="visually-hidden-focusable">İçeriğe geç</a>
-
     <nav class="navbar navbar-expand-sm navbar-mono mb-4">
         <div class="container flex-wrap gap-2">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">Ödev Dağıtım Portalı</a>
             <div class="navbar-nav ms-auto flex-row flex-wrap align-items-center gap-2">
-                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Temayı değiştir" class="btn btn-mono-outline btn-sm me-2">Koyu Mod</button>
+                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="btn btn-mono-outline btn-sm">Koyu Mod</button>
                 @if (User.Identity.IsAuthenticated)
                 {
                     <span class="nav-link me-2">@User.Identity.Name</span>
@@ -32,7 +30,6 @@
                 else
                 {
                     <a class="nav-link @(currentController == "Home" && currentAction == "AdminLogin" ? "fw-bold text-decoration-underline" : "")"
-                       aria-current="@(currentController == "Home" && currentAction == "AdminLogin" ? "page" : null)"
                        asp-controller="Home" asp-action="AdminLogin">Admin Girişi</a>
                 }
             </div>
@@ -42,7 +39,7 @@
     <main id="main-content" class="container pb-4">
         @if (TempData["Success"] != null)
         {
-            <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="status">
+            <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="alert">
                 @TempData["Success"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
             </div>

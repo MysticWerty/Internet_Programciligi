@@ -39,13 +39,12 @@
                                 <td>@sCount</td>
                                 <td>@hCount</td>
                                 <td>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        <a asp-action="ClassDetails" asp-route-id="@item.Id" class="btn btn-mono-outline btn-sm" aria-label="@item.Name detayı">Detay</a>
-                                        <a asp-action="EditClass" asp-route-id="@item.Id" class="btn btn-mono-outline btn-sm" aria-label="@item.Name düzenle">Düzenle</a>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-action="ClassDetails" asp-route-id="@item.Id" class="btn btn-mono-outline btn-sm">Detay</a>
+                                        <a asp-action="EditClass" asp-route-id="@item.Id" class="btn btn-mono-outline btn-sm">Düzenle</a>
                                         <form asp-action="DeleteClass" method="post" class="d-inline" data-msg="@item.Name sınıfını ve içindeki tüm ödev/teslimleri silmek istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
-                                            @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id" />
-                                            <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@item.Name sil">Sil</button>
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
                                         </form>
                                     </div>
                                 </td>

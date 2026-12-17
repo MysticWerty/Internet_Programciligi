@@ -33,7 +33,7 @@
             {
                 <form asp-action="AddStudentToClass" method="post">
                     <input type="hidden" name="classroomId" value="@Model.Id" />
-                    <input type="text" id="studentFilterInput" class="form-control form-control-sm mb-2" placeholder="Öğrenci ara..." aria-label="Öğrenci ara" />
+                    <input type="text" id="studentFilterInput" class="form-control form-control-sm mb-2" placeholder="Öğrenci ara..." />
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" id="selectAllStudents" />
                         <label class="form-check-label small fw-semibold" for="selectAllStudents">Tümünü Seç</label>
@@ -77,10 +77,9 @@
                                 <td>@s.UserName</td>
                                 <td>
                                     <form asp-action="RemoveStudentFromClass" method="post" class="d-inline" data-msg="@s.FullName öğrencisini sınıftan çıkarmak istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
-                                        @Html.AntiForgeryToken()
                                         <input type="hidden" name="classroomId" value="@Model.Id" />
                                         <input type="hidden" name="studentId" value="@s.Id" />
-                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@s.FullName çıkar">Çıkar</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Çıkar</button>
                                     </form>
                                 </td>
                             </tr>

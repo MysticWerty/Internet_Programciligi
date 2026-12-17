@@ -45,6 +45,11 @@ namespace Internet_Programciligi.Repositories
                 .FirstOrDefault(h => h.Id == id);
         }
 
+        public int CountByClassroomId(int classroomId)
+        {
+            return _context.Homeworks.Count(h => h.ClassroomId == classroomId);
+        }
+
         public List<Homework> GetByClassroomId(int classroomId)
         {
             return _context.Homeworks

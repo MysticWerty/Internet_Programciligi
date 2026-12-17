@@ -29,8 +29,7 @@ else
             bool isSelected = selectedClassroomId.HasValue && selectedClassroomId.Value == c.Id;
             <div class="col-md-4">
                 <a asp-action="Index" asp-route-classroomId="@c.Id" asp-route-status="@status"
-                   class="text-decoration-none stat-card-link"
-                   aria-current="@(isSelected ? "true" : null)">
+                   class="text-decoration-none stat-card-link">
                     <div class="card stat-card h-100 @(isSelected ? "card-featured" : "")">
                         <div class="card-body">
                             <div class="fw-bold fs-5 mb-1">@c.Name</div>
@@ -126,7 +125,7 @@ else
                                 <td>
                                     @if (isSubmitted)
                                     {
-                                        <span class="badge badge-mono">✓ Teslim Edildi</span>
+                                        <span class="badge badge-mono">Teslim Edildi</span>
                                     }
                                     else
                                     {
@@ -134,8 +133,8 @@ else
                                     }
                                 </td>
                                 <td>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        <a asp-action="HomeworkDetails" asp-route-id="@hw.Id" asp-route-classroomId="@selectedClassroomId" class="btn btn-mono-outline btn-sm" aria-label="@hw.Title detayı">Detay</a>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-action="HomeworkDetails" asp-route-id="@hw.Id" asp-route-classroomId="@selectedClassroomId" class="btn btn-mono-outline btn-sm">Detay</a>
                                     </div>
                                 </td>
                             </tr>

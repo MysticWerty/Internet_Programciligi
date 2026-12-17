@@ -27,7 +27,7 @@
         {
             <input type="hidden" name="role" value="@selectedRole" />
         }
-        <input type="text" name="search" value="@search" class="form-control form-control-sm" placeholder="Ad veya kullanıcı adı ara" aria-label="Kullanıcı ara" />
+        <input type="text" name="search" value="@search" class="form-control form-control-sm" placeholder="Ad veya kullanıcı adı ara" />
         <button type="submit" class="btn btn-mono-outline btn-sm">Ara</button>
         @if (!string.IsNullOrEmpty(search))
         {
@@ -82,19 +82,18 @@
                                     }
                                 </td>
                                 <td>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        <a asp-action="UserRoles" asp-route-id="@u.Id" class="btn btn-mono-outline btn-sm" aria-label="@u.FullName rolleri">Rol Ata</a>
-                                        <a asp-action="EditUser" asp-route-id="@u.Id" class="btn btn-mono-outline btn-sm" aria-label="@u.FullName düzenle">Düzenle</a>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-action="UserRoles" asp-route-id="@u.Id" class="btn btn-mono-outline btn-sm">Rol Ata</a>
+                                        <a asp-action="EditUser" asp-route-id="@u.Id" class="btn btn-mono-outline btn-sm">Düzenle</a>
                                         @if (u.Id == currentUserId)
                                         {
-                                            <button type="button" class="btn btn-outline-danger btn-sm" disabled title="Kendi hesabınızı silemezsiniz" aria-label="@u.FullName sil (devre dışı)">Sil</button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" disabled title="Kendi hesabınızı silemezsiniz">Sil</button>
                                         }
                                         else
                                         {
                                             <form asp-action="DeleteUser" method="post" class="d-inline" data-msg="@u.FullName kullanıcısını ve bağlı tüm sınıf, ödev ve teslim kayıtlarını silmek istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
-                                                @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@u.Id" />
-                                                <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@u.FullName sil">Sil</button>
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
                                             </form>
                                         }
                                     </div>

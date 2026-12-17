@@ -3,7 +3,6 @@
     if (!btn) return;
     var isDark = document.body.classList.contains("dark-theme");
     btn.textContent = isDark ? "Açık Mod" : "Koyu Mod";
-    btn.setAttribute("aria-label", "Temayı değiştir");
 }
 
 function toggleTheme() {
@@ -68,12 +67,13 @@ function initUploadForm(formSelector, fileInputId, submitBtnId, errorSelector, d
             },
             success: function (html, status, jqXHR) {
                 var targetUrl = activeXhr && activeXhr.responseURL ? activeXhr.responseURL : "";
+                if (targetUrl && targetUrl !== window.location.href) {
+                    window.location.assign(targetUrl);
+                    return;
+                }
                 document.open();
                 document.write(html);
                 document.close();
-                if (targetUrl && targetUrl !== window.location.href) {
-                    history.replaceState(null, "", targetUrl);
-                }
             },
             error: function (jqXHR, textStatus) {
                 $progressWrap.addClass("d-none");

@@ -7,7 +7,7 @@
     string existingFilePath = ViewBag.ExistingFilePath as string;
 }
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+<link rel="stylesheet" href="~/lib/flatpickr/flatpickr.min.css" />
 
 <nav aria-label="breadcrumb" class="mb-3">
     <ol class="breadcrumb small mb-0">
@@ -38,7 +38,7 @@
                 <select asp-for="StudentId" class="form-select" id="StudentId">
                     <option value="">Tüm Sınıf</option>
                 </select>
-                <span id="studentLoadStatus" class="text-muted small d-block" aria-live="polite"></span>
+                <span id="studentLoadStatus" class="text-muted small d-block"></span>
             </div>
 
             <div class="mb-2">
@@ -74,7 +74,7 @@
                 <input asp-for="File" type="file" id="FileInput" class="form-control" />
                 <small class="text-muted">Yeni dosya seçmezseniz mevcut dosya korunur.</small>
                 <span asp-validation-for="File" class="text-danger d-block"></span>
-                <span id="fileError" class="text-danger d-block" role="alert"></span>
+                <span id="fileError" class="text-danger d-block"></span>
             </div>
 
             <div id="uploadProgressWrap" class="d-none mb-3">
@@ -92,8 +92,8 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
+    <script src="~/lib/flatpickr/flatpickr.min.js"></script>
+    <script src="~/lib/flatpickr/tr.js"></script>
     <script>
         flatpickr("#DueDate", {
             locale: "tr",
@@ -101,12 +101,7 @@
             time_24hr: true,
             dateFormat: "Y-m-d\\TH:i",
             altInput: true,
-            altFormat: "d.m.Y H:i",
-            onReady: function (selectedDates, dateStr, instance) {
-                if (instance.altInput) {
-                    instance.altInput.setAttribute("aria-label", "Son Teslim Tarihi");
-                }
-            }
+            altFormat: "d.m.Y H:i"
         });
 
         function loadStudents(classroomId, selectedStudentId) {

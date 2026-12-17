@@ -52,8 +52,8 @@ namespace Internet_Programciligi.Controllers
 
             foreach (var c in classes)
             {
-                studentCounts[c.Id] = _classroomRepo.GetStudentsInClass(c.Id).Count;
-                homeworkCounts[c.Id] = _homeworkRepo.GetByClassroomId(c.Id).Count;
+                studentCounts[c.Id] = _classroomRepo.CountStudentsInClass(c.Id);
+                homeworkCounts[c.Id] = _homeworkRepo.CountByClassroomId(c.Id);
             }
 
             ViewBag.StudentCounts = studentCounts;

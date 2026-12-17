@@ -33,13 +33,12 @@
                                 <td class="fw-semibold">@c.Name</td>
                                 <td>@c.Teacher.FullName</td>
                                 <td>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        <a asp-action="ClassroomStudents" asp-route-id="@c.Id" class="btn btn-mono-outline btn-sm" aria-label="@c.Name öğrencileri">Öğrenciler</a>
-                                        <a asp-action="EditClassroom" asp-route-id="@c.Id" class="btn btn-mono-outline btn-sm" aria-label="@c.Name düzenle">Düzenle</a>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-action="ClassroomStudents" asp-route-id="@c.Id" class="btn btn-mono-outline btn-sm">Öğrenciler</a>
+                                        <a asp-action="EditClassroom" asp-route-id="@c.Id" class="btn btn-mono-outline btn-sm">Düzenle</a>
                                         <form asp-action="DeleteClassroom" method="post" class="d-inline" data-msg="@c.Name sınıfını ve içindeki tüm ödev/teslimleri silmek istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
-                                            @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@c.Id" />
-                                            <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@c.Name sil">Sil</button>
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
                                         </form>
                                     </div>
                                 </td>

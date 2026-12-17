@@ -234,7 +234,7 @@ namespace Internet_Programciligi.Controllers
             _submissionRepo.SaveOrUpdate(existing);
             var student = _userRepo.GetById(studentId);
             string studentName = student != null ? student.FullName : User.Identity.Name;
-            await _hub.Clients.All.SendAsync("ReceiveNotification", "Ödev teslim edildi: " + studentName + " → " + hw.Title, DateTime.Now.ToString("HH:mm:ss"));
+            await _hub.Clients.All.SendAsync("ReceiveNotification", "Ödev teslim edildi: " + studentName + " - " + hw.Title, DateTime.Now.ToString("HH:mm:ss"));
             TempData["Success"] = "Ödeviniz teslim edildi.";
             return RedirectToAction("HomeworkDetails", new { id = homeworkId, classroomId = classroomId });
         }

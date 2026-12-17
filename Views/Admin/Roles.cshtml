@@ -12,7 +12,7 @@
     <div class="card-body">
         <form asp-action="AddRole" method="post" class="row g-2 align-items-center">
             <div class="col">
-                <input type="text" name="roleName" class="form-control" placeholder="Yeni rol adı giriniz" aria-label="Yeni rol adı" required />
+                <input type="text" name="roleName" class="form-control" placeholder="Yeni rol adı giriniz" required />
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-mono">Rol Ekle</button>
@@ -53,9 +53,8 @@
                                 @if (!isCore)
                                 {
                                     <form asp-action="DeleteRole" method="post" class="d-inline" data-msg="@r.Name rolünü silmek istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
-                                        @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@r.Id" />
-                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@r.Name sil">Sil</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
                                     </form>
                                 }
                                 else
