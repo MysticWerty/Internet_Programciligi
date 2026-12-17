@@ -1,3 +1,7 @@
+@{
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    bool isClasses = currentAction == "Index" || currentAction == "AddClass" || currentAction == "EditClass" || currentAction == "ClassDetails" || currentAction == "EditHomework" || currentAction == "HomeworkSubmissions";
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -8,26 +12,63 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-dark bg-dark mb-3">
-        <div class="container">
-            <a class="navbar-brand" asp-controller="Teacher" asp-action="Index">Öğretmen Paneli</a>
-            <div class="navbar-nav">
-                <a class="nav-link" asp-controller="Teacher" asp-action="Index">Sınıflarım</a>
-                <a class="nav-link" asp-controller="Teacher" asp-action="AddHomework">Ödev Ver</a>
-            </div>
-            <div class="navbar-nav ms-auto">
-                <span class="nav-link text-light">@User.Identity.Name</span>
-                <a class="nav-link text-warning" asp-controller="Home" asp-action="Logout">Çıkış Yap</a>
-            </div>
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark-theme");
+        }
+    </script>
+    <a href="#main-content" class="visually-hidden-focusable">İçeriğe geç</a>
+
+    <nav class="navbar navbar-mono px-3 flex-wrap gap-2">
+        <a class="navbar-brand" asp-controller="Teacher" asp-action="Index">Ödev Portalı | Öğretmen</a>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Temayı değiştir" class="btn btn-mono-outline btn-sm">Koyu Mod</button>
+            <span class="navbar-text me-1">@User.Identity.Name</span>
+            <a class="btn btn-outline-danger btn-sm" asp-controller="Home" asp-action="Logout">Çıkış Yap</a>
         </div>
     </nav>
 
-    <div class="container">
-        @RenderBody()
+    <div class="container-fluid">
+        <div class="row">
+            <aside class="col-md-3 col-lg-2 sidebar-mono py-3">
+                <nav aria-label="Panel menüsü">
+                    <ul class="nav gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(isClasses ? "active" : "")"
+                               aria-current="@(isClasses ? "page" : null)"
+                               asp-controller="Teacher" asp-action="Index">Sınıflarım</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentAction == "AddHomework" ? "active" : "")"
+                               aria-current="@(currentAction == "AddHomework" ? "page" : null)"
+                               asp-controller="Teacher" asp-action="AddHomework">Ödev Ver</a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+            <main id="main-content" class="col-md-9 col-lg-10 py-4 px-4">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="status">
+                        @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

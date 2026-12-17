@@ -1,0 +1,51 @@
+@model Classroom
+@{
+    ViewData["Title"] = "Yeni Sınıf Ekle";
+    var teachers = ViewBag.Teachers as List<User>;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-action="Classrooms">Sınıflar</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Yeni Sınıf Ekle</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Yeni Sınıf Ekle</h1>
+
+<div class="card col-md-6">
+    <div class="card-body">
+        @if (teachers.Count == 0)
+        {
+            <div class="alert alert-danger" role="alert">Sınıf oluşturmak için önce en az bir öğretmen ekleyiniz.</div>
+            <a asp-action="Classrooms" class="btn btn-mono-outline">Geri Dön</a>
+        }
+        else
+        {
+            <form asp-action="AddClassroom" method="post">
+                <div class="mb-2">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label for="TeacherId" class="form-label">Öğretmen</label>
+                    <select asp-for="TeacherId" id="TeacherId" class="form-select">
+                        @foreach (var t in teachers)
+                        {
+                            <option value="@t.Id">@t.FullName (@t.UserName)</option>
+                        }
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-mono">Kaydet</button>
+                <a asp-action="Classrooms" class="btn btn-mono-outline">İptal</a>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

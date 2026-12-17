@@ -1,0 +1,53 @@
+@model UserRoleViewModel
+@{
+    ViewData["Title"] = "Kullanıcı Rolleri";
+    bool isSelf = ViewBag.IsSelf != null && (bool)ViewBag.IsSelf;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-action="Users">Kullanıcılar</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Rol Ata</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Rol Ata</h1>
+
+<div class="card col-md-5">
+    <div class="card-header">
+        <strong>@Model.FullName</strong> <span class="text-muted">(@Model.UserName)</span>
+    </div>
+    <div class="card-body">
+        <form asp-action="UserRoles" method="post">
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="FullName" />
+            <input type="hidden" asp-for="UserName" />
+
+            @for (int i = 0; i < Model.Roles.Count; i++)
+            {
+                bool lockOwnAdmin = isSelf && Model.Roles[i].RoleName == "Admin" && Model.Roles[i].Selected;
+                <div class="form-check mb-2">
+                    <input type="hidden" asp-for="Roles[i].RoleName" />
+                    @if (lockOwnAdmin)
+                    {
+                        <input type="hidden" name="Roles[@i].Selected" value="true" />
+                        <input type="checkbox" class="form-check-input" checked disabled id="role_@i" />
+                        <label class="form-check-label" for="role_@i">
+                            @RoleHelper.ToTurkish(Model.Roles[i].RoleName) <small class="text-muted">(Kendi Admin rolünüz kaldırılamaz)</small>
+                        </label>
+                    }
+                    else
+                    {
+                        <input asp-for="Roles[i].Selected" class="form-check-input" />
+                        <label asp-for="Roles[i].Selected" class="form-check-label">@RoleHelper.ToTurkish(Model.Roles[i].RoleName)</label>
+                    }
+                </div>
+            }
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-mono">Kaydet</button>
+                <a asp-action="Users" class="btn btn-mono-outline">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

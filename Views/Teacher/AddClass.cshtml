@@ -3,15 +3,30 @@
     ViewData["Title"] = "Yeni Sınıf Ekle";
 }
 
-<h3 class="mb-3">Yeni Sınıf Ekle</h3>
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Sınıflarım</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Yeni Sınıf Ekle</li>
+    </ol>
+</nav>
 
-<form asp-action="AddClass" method="post" class="col-md-5">
-    <div class="mb-2">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<h1 class="h3 mb-3">Yeni Sınıf Ekle</h1>
+
+<div class="card col-md-5">
+    <div class="card-body">
+        <form asp-action="AddClass" method="post">
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-mono">Kaydet</button>
+            <a asp-action="Index" class="btn btn-mono-outline">İptal</a>
+        </form>
     </div>
+</div>
 
-    <button type="submit" class="btn btn-primary btn-sm mt-2">Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary btn-sm mt-2">Geri Dön</a>
-</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

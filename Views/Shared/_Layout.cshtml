@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@{
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -8,30 +12,54 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-light bg-light border-bottom mb-3">
-        <div class="container">
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark-theme");
+        }
+    </script>
+    <a href="#main-content" class="visually-hidden-focusable">İçeriğe geç</a>
+
+    <nav class="navbar navbar-expand-sm navbar-mono mb-4">
+        <div class="container flex-wrap gap-2">
             <a class="navbar-brand" asp-controller="Home" asp-action="Index">Ödev Dağıtım Portalı</a>
-            <div class="navbar-nav ms-auto">
+            <div class="navbar-nav ms-auto flex-row flex-wrap align-items-center gap-2">
+                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Temayı değiştir" class="btn btn-mono-outline btn-sm me-2">Koyu Mod</button>
                 @if (User.Identity.IsAuthenticated)
                 {
-                    <span class="nav-link">@User.Identity.Name</span>
-                    <a class="nav-link text-danger" asp-controller="Home" asp-action="Logout">Çıkış Yap</a>
+                    <span class="nav-link me-2">@User.Identity.Name</span>
+                    <a class="btn btn-outline-danger btn-sm" asp-controller="Home" asp-action="Logout">Çıkış Yap</a>
                 }
                 else
                 {
-                    <a class="nav-link" asp-controller="Home" asp-action="Index">Giriş Yap</a>
-                    <a class="nav-link" asp-controller="Home" asp-action="Register">Kayıt Ol</a>
+                    <a class="nav-link @(currentController == "Home" && currentAction == "AdminLogin" ? "fw-bold text-decoration-underline" : "")"
+                       aria-current="@(currentController == "Home" && currentAction == "AdminLogin" ? "page" : null)"
+                       asp-controller="Home" asp-action="AdminLogin">Admin Girişi</a>
                 }
             </div>
         </div>
     </nav>
 
-    <div class="container">
+    <main id="main-content" class="container pb-4">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="status">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+            </div>
+        }
         @RenderBody()
-    </div>
+    </main>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

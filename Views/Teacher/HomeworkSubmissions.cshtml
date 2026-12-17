@@ -1,0 +1,90 @@
+@model List<HomeworkSubmission>
+@{
+    ViewData["Title"] = "Ödev Teslimleri";
+    var hw = ViewBag.Homework as Homework;
+    int targetCount = ViewBag.TargetCount != null ? (int)ViewBag.TargetCount : 0;
+    var notSubmitted = ViewBag.NotSubmittedStudents as List<User> ?? new List<User>();
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Sınıflarım</a></li>
+        <li class="breadcrumb-item"><a asp-action="ClassDetails" asp-route-id="@hw.ClassroomId">@hw.Classroom.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@hw.Title - Teslimler</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">@hw.Title - Teslimler</h1>
+        <small class="text-muted">@hw.Classroom.Name • Son Teslim: @hw.DueDate.ToString("dd.MM.yyyy HH:mm")</small>
+    </div>
+    <a asp-action="ClassDetails" asp-route-id="@hw.ClassroomId" class="btn btn-mono-outline btn-sm">Sınıfa Dön</a>
+</div>
+
+<div class="alert alert-mono mb-3">
+    <strong>Teslim Eden:</strong> @Model.Count / @targetCount
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mb-0">Bu ödev için henüz teslim bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Öğrenci</th>
+                            <th scope="col">Teslim Tarihi</th>
+                            <th scope="col">Not</th>
+                            <th scope="col">Dosya</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td>@s.Student.FullName (@s.Student.UserName)</td>
+                                <td>@s.SubmittedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td style="white-space: pre-line;">@s.Note</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(s.FilePath))
+                                    {
+                                        <a href="@s.FilePath" download="@s.FileName" class="btn btn-mono-outline btn-sm text-truncate" style="max-width: 180px; display: inline-block; vertical-align: middle;">@s.FileName</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Teslim Etmeyen Öğrenciler (@notSubmitted.Count)</div>
+    <div class="card-body">
+        @if (notSubmitted.Count == 0)
+        {
+            <p class="text-muted mb-0">Tüm hedef öğrenciler teslim yaptı.</p>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var u in notSubmitted)
+                {
+                    <li class="list-group-item px-0">@u.FullName <span class="text-muted small">(@u.UserName)</span></li>
+                }
+            </ul>
+        }
+    </div>
+</div>

@@ -1,0 +1,153 @@
+@model HomeworkViewModel
+@{
+    ViewData["Title"] = "Ödev Düzenle";
+    var classrooms = ViewBag.Classrooms as List<Classroom>;
+    int homeworkId = (int)ViewBag.HomeworkId;
+    string existingFileName = ViewBag.ExistingFileName as string;
+    string existingFilePath = ViewBag.ExistingFilePath as string;
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-action="Homeworks">Ödevler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Ödev Düzenle</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Ödev Düzenle</h1>
+
+<div class="card col-md-7">
+    <div class="card-body">
+        <form asp-action="EditHomework" asp-route-id="@homeworkId" method="post" enctype="multipart/form-data" id="homeworkForm">
+            <div class="mb-2">
+                <label asp-for="ClassroomId" class="form-label"></label>
+                <select asp-for="ClassroomId" class="form-select" id="ClassroomId">
+                    <option value="">Sınıf Seçiniz</option>
+                    @foreach (var c in classrooms)
+                    {
+                        <option value="@c.Id">@c.Name (@c.Teacher.FullName)</option>
+                    }
+                </select>
+                <span asp-validation-for="ClassroomId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="StudentId" class="form-label"></label>
+                <select asp-for="StudentId" class="form-select" id="StudentId">
+                    <option value="">Tüm Sınıf</option>
+                </select>
+                <span id="studentLoadStatus" class="text-muted small d-block" aria-live="polite"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="DueDate" class="form-label"></label>
+                <input asp-for="DueDate" type="text" id="DueDate" value="@Model.DueDate.ToString("yyyy-MM-ddTHH:mm")" class="form-control" />
+                <span asp-validation-for="DueDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="File" class="form-label"></label>
+                @if (!string.IsNullOrEmpty(existingFilePath))
+                {
+                    <div class="mb-2 small">
+                        Mevcut Dosya: <a href="@existingFilePath" download="@existingFileName">@existingFileName</a>
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" type="checkbox" name="removeFile" value="true" id="removeFileCheck" />
+                            <label class="form-check-label" for="removeFileCheck">Mevcut dosyayı kaldır</label>
+                        </div>
+                    </div>
+                }
+                <input asp-for="File" type="file" id="FileInput" class="form-control" />
+                <small class="text-muted">Yeni dosya seçmezseniz mevcut dosya korunur.</small>
+                <span asp-validation-for="File" class="text-danger d-block"></span>
+                <span id="fileError" class="text-danger d-block" role="alert"></span>
+            </div>
+
+            <div id="uploadProgressWrap" class="d-none mb-3">
+                <div class="progress mb-2">
+                    <div id="uploadProgressBar" class="progress-bar" role="progressbar" style="width: 0%;">0%</div>
+                </div>
+                <button type="button" id="cancelUploadBtn" class="btn btn-outline-danger btn-sm">İptal</button>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-mono">Güncelle</button>
+            <a asp-action="Homeworks" class="btn btn-mono-outline">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
+    <script>
+        flatpickr("#DueDate", {
+            locale: "tr",
+            enableTime: true,
+            time_24hr: true,
+            dateFormat: "Y-m-d\\TH:i",
+            altInput: true,
+            altFormat: "d.m.Y H:i",
+            onReady: function (selectedDates, dateStr, instance) {
+                if (instance.altInput) {
+                    instance.altInput.setAttribute("aria-label", "Son Teslim Tarihi");
+                }
+            }
+        });
+
+        function loadStudents(classroomId, selectedStudentId) {
+            $("#StudentId").empty();
+            $("#StudentId").append('<option value="">Tüm Sınıf</option>');
+            $("#studentLoadStatus").removeClass("text-danger").addClass("text-muted").text("");
+
+            if (classroomId) {
+                $.ajax({
+                    url: "/Admin/GetStudentsByClass",
+                    type: "GET",
+                    data: { classroomId: classroomId },
+                    beforeSend: function () {
+                        $("#studentLoadStatus").text("Öğrenciler yükleniyor...");
+                    },
+                    success: function (data) {
+                        $("#studentLoadStatus").text("");
+                        $.each(data, function (i, item) {
+                            var selected = selectedStudentId && String(item.id) === String(selectedStudentId) ? " selected" : "";
+                            $("#StudentId").append('<option value="' + item.id + '"' + selected + '>' + item.fullName + '</option>');
+                        });
+                    },
+                    error: function () {
+                        $("#studentLoadStatus").removeClass("text-muted").addClass("text-danger").text("Öğrenci listesi yüklenemedi.");
+                    }
+                });
+            }
+        }
+
+        $(document).ready(function () {
+            var initialClass = $("#ClassroomId").val();
+            var initialStudent = "@Model.StudentId";
+            if (initialClass) {
+                loadStudents(initialClass, initialStudent);
+            }
+        });
+
+        $("#ClassroomId").change(function () {
+            loadStudents($(this).val(), null);
+        });
+
+        initUploadForm("#homeworkForm", "FileInput", "#submitBtn", "#fileError", "Güncelle", null);
+    </script>
+}

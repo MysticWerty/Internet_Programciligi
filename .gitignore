@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+
+# Uploaded files
+wwwroot/uploads/
+wwwroot/submissions/

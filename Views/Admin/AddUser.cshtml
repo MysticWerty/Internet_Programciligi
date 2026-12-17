@@ -1,0 +1,63 @@
+@using Microsoft.AspNetCore.Identity
+@model AdminUserViewModel
+@{
+    ViewData["Title"] = "Yeni Kullanıcı Ekle";
+    var roles = ViewBag.Roles as List<IdentityRole<int>>;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-action="Users">Kullanıcılar</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Yeni Kullanıcı Ekle</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Yeni Kullanıcı Ekle</h1>
+
+<div class="card col-md-6">
+    <div class="card-body">
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
+        }
+
+        <form asp-action="AddUser" method="post">
+            <div class="mb-2">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="UserName" class="form-label"></label>
+                <input asp-for="UserName" class="form-control" />
+                <small class="text-muted">Sadece harf ve rakam</small>
+                <span asp-validation-for="UserName" class="text-danger d-block"></span>
+            </div>
+
+            <div class="mb-2">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" required minlength="4" />
+                <small class="text-muted">En az 4 karakter</small>
+                <span asp-validation-for="Password" class="text-danger d-block"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Role" class="form-label"></label>
+                <select asp-for="Role" class="form-select">
+                    @foreach (var r in roles)
+                    {
+                        <option value="@r.Name">@RoleHelper.ToTurkish(r.Name)</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-mono">Kaydet</button>
+            <a asp-action="Users" class="btn btn-mono-outline">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

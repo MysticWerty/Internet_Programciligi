@@ -1,0 +1,53 @@
+@model List<Classroom>
+@{
+    ViewData["Title"] = "Sınıflar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Sınıflar</h1>
+    <a asp-action="AddClassroom" class="btn btn-mono btn-sm">Yeni Sınıf Ekle</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mb-3">Henüz sınıf bulunmuyor.</p>
+            <a asp-action="AddClassroom" class="btn btn-mono">Yeni Sınıf Ekle</a>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sınıf Adı</th>
+                            <th scope="col">Öğretmen</th>
+                            <th scope="col">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@c.Name</td>
+                                <td>@c.Teacher.FullName</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <a asp-action="ClassroomStudents" asp-route-id="@c.Id" class="btn btn-mono-outline btn-sm" aria-label="@c.Name öğrencileri">Öğrenciler</a>
+                                        <a asp-action="EditClassroom" asp-route-id="@c.Id" class="btn btn-mono-outline btn-sm" aria-label="@c.Name düzenle">Düzenle</a>
+                                        <form asp-action="DeleteClassroom" method="post" class="d-inline" data-msg="@c.Name sınıfını ve içindeki tüm ödev/teslimleri silmek istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@c.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@c.Name sil">Sil</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

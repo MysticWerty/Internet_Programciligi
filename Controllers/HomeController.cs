@@ -1,21 +1,56 @@
 using System.Diagnostics;
-using System.Security.Claims;
+using AutoMapper;
+using Internet_Programciligi.Hubs;
 using Internet_Programciligi.Models;
-using Internet_Programciligi.Repositories;
 using Internet_Programciligi.ViewModels;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Internet_Programciligi.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly UserRepository _userRepo;
+        private readonly UserManager<User> _userManager;
+        private readonly SignInManager<User> _signInManager;
+        private readonly IHubContext<AdminHub> _hub;
+        private readonly IMapper _mapper;
 
-        public HomeController(UserRepository userRepo)
+        public HomeController(
+            UserManager<User> userManager,
+            SignInManager<User> signInManager,
+            IHubContext<AdminHub> hub,
+            IMapper mapper)
         {
-            _userRepo = userRepo;
+            _userManager = userManager;
+            _signInManager = signInManager;
+            _hub = hub;
+            _mapper = mapper;
+        }
+
+        private string TranslateIdentityErrors(IdentityResult result)
+        {
+            string message = "";
+            foreach (var err in result.Errors)
+            {
+                if (err.Code == "DuplicateUserName")
+                {
+                    message = message + "Bu kullanıcı adı zaten kayıtlı. ";
+                }
+                else if (err.Code == "InvalidUserName")
+                {
+                    message = message + "Kullanıcı adı geçersiz karakter içeriyor (sadece harf ve rakam kullanınız). ";
+                }
+                else if (err.Code == "PasswordTooShort")
+                {
+                    message = message + "Şifre en az 4 karakter olmalıdır. ";
+                }
+                else
+                {
+                    message = message + "İşlem sırasında bir hata oluştu. ";
+                }
+            }
+            return message;
         }
 
         [HttpGet]
@@ -23,6 +58,10 @@ namespace Internet_Programciligi.Controllers
         {
             if (User.Identity.IsAuthenticated)
             {
+                if (User.IsInRole("Admin"))
+                {
+                    return RedirectToAction("Index", "Admin");
+                }
                 if (User.IsInRole("Teacher"))
                 {
                     return RedirectToAction("Index", "Teacher");
@@ -40,30 +79,60 @@ namespace Internet_Programciligi.Controllers
                 return View("Index", model);
             }
 
-            var user = _userRepo.GetByLogin(model.Username, model.Password);
-            if (user == null)
+            var result = await _signInManager.PasswordSignInAsync(model.Username, model.Password, false, false);
+            if (!result.Succeeded)
             {
                 ViewBag.Error = "Kullanıcı adı veya şifre hatalı.";
                 return View("Index", model);
             }
 
-            var claims = new List<Claim>
+            var user = await _userManager.FindByNameAsync(model.Username);
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.FullName),
-                new Claim(ClaimTypes.Role, user.Role)
-            };
-
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
-
-            if (user.Role == "Teacher")
+                return RedirectToAction("Index", "Admin");
+            }
+            if (await _userManager.IsInRoleAsync(user, "Teacher"))
             {
                 return RedirectToAction("Index", "Teacher");
             }
             return RedirectToAction("Index", "Student");
+        }
+
+        [HttpGet]
+        public IActionResult AdminLogin()
+        {
+            if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+            return View(new LoginViewModel());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AdminLogin(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.AdminError = "Kullanıcı adı ve şifre giriniz.";
+                return View("AdminLogin", model);
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(model.Username, model.Password, false, false);
+            if (!result.Succeeded)
+            {
+                ViewBag.AdminError = "Yönetici kullanıcı adı veya şifre hatalı.";
+                return View("AdminLogin", model);
+            }
+
+            var user = await _userManager.FindByNameAsync(model.Username);
+            if (!await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                await _signInManager.SignOutAsync();
+                ViewBag.AdminError = "Bu hesap yönetici yetkisine sahip değil.";
+                return View("AdminLogin", model);
+            }
+
+            return RedirectToAction("Index", "Admin");
         }
 
         [HttpGet]
@@ -73,34 +142,44 @@ namespace Internet_Programciligi.Controllers
         }
 
         [HttpPost]
-        public IActionResult Register(RegisterViewModel model)
+        public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            if (_userRepo.UsernameExists(model.Username))
+            string role = model.Role;
+            if (role != "Student" && role != "Teacher")
             {
-                ViewBag.Error = "Bu kullanıcı adı zaten kayıtlı.";
-                return View(model);
+                role = "Student";
             }
 
-            var user = new User
-            {
-                FullName = model.FullName,
-                Username = model.Username,
-                Password = model.Password,
-                Role = model.Role
-            };
+            var user = _mapper.Map<User>(model);
 
-            _userRepo.Add(user);
-            return RedirectToAction("Index");
+            var result = await _userManager.CreateAsync(user, model.Password);
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(user, role);
+                await _hub.Clients.All.SendAsync("ReceiveNotification", "Yeni kayıt: " + user.FullName + " (" + RoleHelper.ToTurkish(role) + ")", DateTime.Now.ToString("HH:mm:ss"));
+                await _hub.Clients.All.SendAsync("UpdateStats", "user", role);
+                TempData["Success"] = "Kayıt başarılı. Giriş yapabilirsiniz.";
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.Error = TranslateIdentityErrors(result);
+            return View(model);
         }
 
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Index");
+        }
+
+        public IActionResult AccessDenied()
+        {
+            TempData["Error"] = "Bu sayfaya erişim yetkiniz yok.";
             return RedirectToAction("Index");
         }
 

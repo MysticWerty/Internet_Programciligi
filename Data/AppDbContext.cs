@@ -1,18 +1,20 @@
 using Internet_Programciligi.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Internet_Programciligi.Data
 {
-    public class AppDbContext : DbContext
+    public class AppDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 
-        public DbSet<User> Users { get; set; }
         public DbSet<Classroom> Classrooms { get; set; }
         public DbSet<ClassroomStudent> ClassroomStudents { get; set; }
         public DbSet<Homework> Homeworks { get; set; }
+        public DbSet<HomeworkSubmission> HomeworkSubmissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -48,11 +50,17 @@ namespace Internet_Programciligi.Data
                 .HasForeignKey(h => h.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<User>().HasData(
-                new User { Id = 1, FullName = "Ahmet Hoca", Username = "ogretmen", Password = "1234", Role = "Teacher" },
-                new User { Id = 2, FullName = "Ali Yılmaz", Username = "ali", Password = "1234", Role = "Student" },
-                new User { Id = 3, FullName = "Ayşe Demir", Username = "ayse", Password = "1234", Role = "Student" }
-            );
+            modelBuilder.Entity<HomeworkSubmission>()
+                .HasOne(hs => hs.Homework)
+                .WithMany()
+                .HasForeignKey(hs => hs.HomeworkId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<HomeworkSubmission>()
+                .HasOne(hs => hs.Student)
+                .WithMany()
+                .HasForeignKey(hs => hs.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

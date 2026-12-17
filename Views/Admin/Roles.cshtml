@@ -1,0 +1,72 @@
+@using Microsoft.AspNetCore.Identity
+@model List<IdentityRole<int>>
+@{
+    ViewData["Title"] = "Roller";
+    var roleCounts = ViewBag.RoleCounts as Dictionary<string, int>;
+}
+
+<h1 class="h3 mb-2">Roller</h1>
+<p class="text-muted small mb-3">Not: Özel rollerin yerleşik panel yetkisi yoktur.</p>
+
+<div class="card mb-3 col-md-7">
+    <div class="card-body">
+        <form asp-action="AddRole" method="post" class="row g-2 align-items-center">
+            <div class="col">
+                <input type="text" name="roleName" class="form-control" placeholder="Yeni rol adı giriniz" aria-label="Yeni rol adı" required />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-mono">Rol Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card col-md-7">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Rol Adı</th>
+                        <th scope="col">Kullanıcı Sayısı</th>
+                        <th scope="col">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        int count = roleCounts.ContainsKey(r.Name) ? roleCounts[r.Name] : 0;
+                        bool isCore = r.Name == "Admin" || r.Name == "Teacher" || r.Name == "Student";
+                        <tr>
+                            <td>
+                                @if (r.Name == "Admin")
+                                {
+                                    <span class="badge badge-mono">@RoleHelper.ToTurkish(r.Name)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-mono-outline">@RoleHelper.ToTurkish(r.Name)</span>
+                                }
+                            </td>
+                            <td>@count</td>
+                            <td>
+                                @if (!isCore)
+                                {
+                                    <form asp-action="DeleteRole" method="post" class="d-inline" data-msg="@r.Name rolünü silmek istediğinize emin misiniz?" onsubmit="return confirm(this.getAttribute('data-msg'));">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@r.Name sil">Sil</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Sabit Rol</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

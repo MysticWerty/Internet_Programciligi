@@ -1,0 +1,247 @@
+@{
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    bool isUsers = currentAction == "Users" || currentAction == "AddUser" || currentAction == "EditUser" || currentAction == "UserRoles";
+    bool isClassrooms = currentAction == "Classrooms" || currentAction == "AddClassroom" || currentAction == "EditClassroom" || currentAction == "ClassroomStudents";
+    bool isHomeworks = currentAction == "Homeworks" || currentAction == "AddHomework" || currentAction == "EditHomework" || currentAction == "HomeworkSubmissions";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Yönetici Paneli</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <script>
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark-theme");
+        }
+    </script>
+    <a href="#main-content" class="visually-hidden-focusable">İçeriğe geç</a>
+
+    <nav class="navbar navbar-mono px-3 flex-wrap gap-2">
+        <a class="navbar-brand" asp-controller="Admin" asp-action="Index">Ödev Portalı | Admin</a>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <span id="signalrStatus" class="badge badge-mono-outline"></span>
+            <script>
+                if (sessionStorage.getItem("signalrLive") === "1") {
+                    var s = document.getElementById("signalrStatus");
+                    s.textContent = "● Canlı";
+                    s.className = "badge badge-mono";
+                }
+            </script>
+            <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Temayı değiştir" class="btn btn-mono-outline btn-sm">Koyu Mod</button>
+            <span class="navbar-text me-1">@User.Identity.Name</span>
+            <a class="btn btn-outline-danger btn-sm" asp-controller="Home" asp-action="Logout">Çıkış Yap</a>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <aside class="col-md-3 col-lg-2 sidebar-mono py-3">
+                <nav aria-label="Panel menüsü">
+                    <ul class="nav gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(currentAction == "Index" ? "active" : "")"
+                               aria-current="@(currentAction == "Index" ? "page" : null)"
+                               asp-controller="Admin" asp-action="Index">Genel Bakış</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isUsers ? "active" : "")"
+                               aria-current="@(isUsers ? "page" : null)"
+                               asp-controller="Admin" asp-action="Users">Kullanıcılar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentAction == "Roles" ? "active" : "")"
+                               aria-current="@(currentAction == "Roles" ? "page" : null)"
+                               asp-controller="Admin" asp-action="Roles">Roller</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isClassrooms ? "active" : "")"
+                               aria-current="@(isClassrooms ? "page" : null)"
+                               asp-controller="Admin" asp-action="Classrooms">Sınıflar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isHomeworks ? "active" : "")"
+                               aria-current="@(isHomeworks ? "page" : null)"
+                               asp-controller="Admin" asp-action="Homeworks">Ödevler</a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+            <main id="main-content" class="col-md-9 col-lg-10 py-4 px-4">
+                <div id="liveNotifications" aria-live="polite"></div>
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success-mono alert-dismissible fade show mb-3" role="status">
+                        @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script>
+        (function () {
+            var statusEl = document.getElementById("signalrStatus");
+            var notificationsEl = document.getElementById("liveNotifications");
+            var activityList = document.getElementById("liveActivityList");
+            var storageKey = "adminLiveActivities";
+
+            function setSignalrStatus(text, isConnected) {
+                if (!statusEl) return;
+                statusEl.textContent = text;
+                statusEl.className = isConnected ? "badge badge-mono" : "badge badge-mono-outline";
+            }
+
+            function getSavedActivities() {
+                try {
+                    return JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function prependActivityItem(message, time) {
+                if (!activityList) return;
+                var emptyItem = document.getElementById("liveActivityEmpty");
+                if (emptyItem) {
+                    emptyItem.remove();
+                }
+
+                var li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between align-items-center px-0";
+
+                var msgSpan = document.createElement("span");
+                msgSpan.textContent = message;
+                li.appendChild(msgSpan);
+
+                var timeSmall = document.createElement("small");
+                timeSmall.className = "text-muted ms-2";
+                timeSmall.textContent = time;
+                li.appendChild(timeSmall);
+
+                activityList.prepend(li);
+            }
+
+            if (activityList) {
+                var saved = getSavedActivities();
+                for (var i = saved.length - 1; i >= 0; i--) {
+                    prependActivityItem(saved[i].message, saved[i].time);
+                }
+            }
+
+            function incrementStat(id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                var val = parseInt(el.textContent, 10) || 0;
+                el.textContent = val + 1;
+            }
+
+            var connection = new signalR.HubConnectionBuilder()
+                .withUrl("/adminHub", {
+                    skipNegotiation: true,
+                    transport: signalR.HttpTransportType.WebSockets
+                })
+                .withAutomaticReconnect()
+                .build();
+
+            connection.onreconnecting(function () {
+                sessionStorage.removeItem("signalrLive");
+                setSignalrStatus("Bağlantı koptu", false);
+            });
+
+            connection.onreconnected(function () {
+                sessionStorage.setItem("signalrLive", "1");
+                setSignalrStatus("● Canlı", true);
+            });
+
+            connection.onclose(function () {
+                sessionStorage.removeItem("signalrLive");
+                setSignalrStatus("Bağlantı koptu", false);
+            });
+
+            connection.on("ReceiveNotification", function (message, time) {
+                if (notificationsEl) {
+                    var alertBox = document.createElement("div");
+                    alertBox.className = "alert alert-success-mono alert-dismissible fade show mb-2";
+                    alertBox.setAttribute("role", "status");
+
+                    var timeEl = document.createElement("strong");
+                    timeEl.textContent = time;
+                    alertBox.appendChild(timeEl);
+                    alertBox.appendChild(document.createTextNode(" — " + message));
+
+                    var closeBtn = document.createElement("button");
+                    closeBtn.type = "button";
+                    closeBtn.className = "btn-close";
+                    closeBtn.setAttribute("data-bs-dismiss", "alert");
+                    closeBtn.setAttribute("aria-label", "Kapat");
+                    alertBox.appendChild(closeBtn);
+
+                    notificationsEl.prepend(alertBox);
+                }
+
+                var activities = getSavedActivities();
+                activities.unshift({ message: message, time: time });
+                if (activities.length > 15) {
+                    activities = activities.slice(0, 15);
+                }
+                sessionStorage.setItem(storageKey, JSON.stringify(activities));
+
+                prependActivityItem(message, time);
+            });
+
+            connection.on("UpdateStats", function (type, role) {
+                if (type === "user") {
+                    incrementStat("statTotalUsers");
+                    if (role === "Teacher") {
+                        incrementStat("statTeachers");
+                    } else if (role === "Student") {
+                        incrementStat("statStudents");
+                    }
+                } else if (type === "classroom") {
+                    incrementStat("statClassrooms");
+                } else if (type === "homework") {
+                    incrementStat("statHomeworks");
+                }
+            });
+
+            var pendingTimer = null;
+            if (sessionStorage.getItem("signalrLive") !== "1") {
+                pendingTimer = setTimeout(function () {
+                    setSignalrStatus("Bağlanıyor...", false);
+                }, 500);
+            }
+
+            connection.start()
+                .then(function () {
+                    if (pendingTimer) clearTimeout(pendingTimer);
+                    sessionStorage.setItem("signalrLive", "1");
+                    setSignalrStatus("● Canlı", true);
+                })
+                .catch(function () {
+                    if (pendingTimer) clearTimeout(pendingTimer);
+                    sessionStorage.removeItem("signalrLive");
+                    setSignalrStatus("Bağlantı koptu", false);
+                });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

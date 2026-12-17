@@ -1,0 +1,129 @@
+@model List<Homework>
+@{
+    ViewData["Title"] = "Genel Bakış";
+}
+
+<h1 class="h3 mb-1">Genel Bakış</h1>
+<p class="text-muted small mb-4">Toplam <span id="statTotalUsers">@ViewBag.UserCount</span> kayıtlı kullanıcı</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a asp-action="Users" asp-route-role="Teacher" class="text-decoration-none stat-card-link">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="stat-label">Öğretmen</div>
+                    <div class="stat-value"><span id="statTeachers">@ViewBag.TeacherCount</span></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Users" asp-route-role="Student" class="text-decoration-none stat-card-link">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="stat-label">Öğrenci</div>
+                    <div class="stat-value"><span id="statStudents">@ViewBag.StudentCount</span></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Classrooms" class="text-decoration-none stat-card-link">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="stat-label">Sınıf</div>
+                    <div class="stat-value"><span id="statClassrooms">@ViewBag.ClassroomCount</span></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Homeworks" class="text-decoration-none stat-card-link">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="stat-label">Ödev</div>
+                    <div class="stat-value"><span id="statHomeworks">@ViewBag.HomeworkCount</span></div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Son 5 Ödev</span>
+        <a asp-action="Homeworks" class="btn btn-mono-outline btn-sm">Tümünü Gör</a>
+    </div>
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mb-0">Henüz ödev bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sınıf</th>
+                            <th scope="col">Öğretmen</th>
+                            <th scope="col">Başlık</th>
+                            <th scope="col">Kapsam</th>
+                            <th scope="col">Son Teslim</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hw in Model)
+                        {
+                            var kalan = hw.DueDate - DateTime.Now;
+                            <tr>
+                                <td>@hw.Classroom.Name</td>
+                                <td>@hw.Classroom.Teacher.FullName</td>
+                                <td class="fw-semibold">@hw.Title</td>
+                                <td>
+                                    @if (hw.StudentId == null)
+                                    {
+                                        <span class="text-muted small">Tüm Sınıf</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">@hw.Student.FullName</span>
+                                    }
+                                </td>
+                                <td>
+                                    @hw.DueDate.ToString("dd.MM.yyyy HH:mm")
+                                    <br />
+                                    @if (kalan.TotalSeconds <= 0)
+                                    {
+                                        <span class="badge badge-danger-solid">Süresi Doldu</span>
+                                    }
+                                    else if (kalan.TotalHours < 1)
+                                    {
+                                        <span class="text-danger fw-bold">Son saat (@((int)Math.Ceiling(kalan.TotalMinutes)) dk kaldı)</span>
+                                    }
+                                    else if (kalan.TotalHours < 24)
+                                    {
+                                        <span class="text-danger fw-bold">Son gün (@((int)kalan.TotalHours) saat kaldı)</span>
+                                    }
+                                    else if (kalan.TotalDays <= 7)
+                                    {
+                                        <span class="text-danger">@((int)Math.Ceiling(kalan.TotalDays)) gün kaldı</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Canlı Aktivite Akışı (SignalR)</div>
+    <div class="card-body">
+        <ul id="liveActivityList" class="list-group list-group-flush">
+            <li id="liveActivityEmpty" class="list-group-item text-muted px-0">Yeni kayıt, sınıf, ödev veya teslim yapıldığında anında burada görünür.</li>
+        </ul>
+    </div>
+</div>

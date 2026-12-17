@@ -7,10 +7,29 @@ namespace Internet_Programciligi.Repositories
     public class ClassroomRepository
     {
         private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public ClassroomRepository(AppDbContext context)
+        public ClassroomRepository(AppDbContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
+        }
+
+        private void DeleteDiskFile(string filePath)
+        {
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                string physicalPath = Path.Combine(_env.WebRootPath, filePath.TrimStart('/'));
+                if (File.Exists(physicalPath))
+                {
+                    File.Delete(physicalPath);
+                }
+            }
+        }
+
+        public List<Classroom> GetAll()
+        {
+            return _context.Classrooms.Include(c => c.Teacher).ToList();
         }
 
         public List<Classroom> GetByTeacherId(int teacherId)
@@ -29,6 +48,12 @@ namespace Internet_Programciligi.Repositories
             _context.SaveChanges();
         }
 
+        public void Update(Classroom c)
+        {
+            _context.Classrooms.Update(c);
+            _context.SaveChanges();
+        }
+
         public void Delete(int id)
         {
             var classroom = _context.Classrooms.Find(id);
@@ -43,6 +68,13 @@ namespace Internet_Programciligi.Repositories
                 var homeworks = _context.Homeworks.Where(h => h.ClassroomId == id).ToList();
                 foreach (var h in homeworks)
                 {
+                    var submissions = _context.HomeworkSubmissions.Where(s => s.HomeworkId == h.Id).ToList();
+                    foreach (var sub in submissions)
+                    {
+                        DeleteDiskFile(sub.FilePath);
+                        _context.HomeworkSubmissions.Remove(sub);
+                    }
+                    DeleteDiskFile(h.FilePath);
                     _context.Homeworks.Remove(h);
                 }
 
